@@ -11,7 +11,7 @@
 [![License: Apache--2.0](https://img.shields.io/badge/License-Apache--2.0-7c5cfc?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square)](pyproject.toml)
 [![提示词](https://img.shields.io/badge/提示词-30-ff6b6b?style=flat-square)](#内容结构)
-[![示例图](https://img.shields.io/badge/示例图-13-6bcb77?style=flat-square)](#效果展示)
+[![示例图](https://img.shields.io/badge/示例图-30-6bcb77?style=flat-square)](#效果展示)
 [![CI](https://github.com/codergl/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/codergl/pet-image-skill/actions)
 
 </div>
@@ -26,7 +26,7 @@
 | 赛博社交图 | 兔子贺卡 | 异宠赛博 |
 | ![哈士奇赛博社交图](skills/pet-image-skill/references/examples/dogs/no10.png) | ![荷兰垂耳兔水彩贺卡](skills/pet-image-skill/references/examples/rabbits/no13.png) | ![变色龙赛博壁纸](skills/pet-image-skill/references/examples/exotic/no27.png) |
 
-当前已随包附带 13 张示例图。
+当前已随包附带 30 张示例图。
 
 ## 为什么需要这个 Skill
 

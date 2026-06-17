@@ -9,7 +9,7 @@
 **不要用于**：卡通/插画/抽象风格的需求（改用对应风格模板）；非该品种的写实需求（替换 markers）。
 
 ## 元数据
-- Image: `references/examples/birds/no20.png` _(preview pending)_
+- Image: `references/examples/birds/no20.png`
 - Tags: 猫头鹰, 月光, 神秘, 写实
 
 ## 主模板（结构化 JSON）

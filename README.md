@@ -11,7 +11,7 @@
 [![License: Apache--2.0](https://img.shields.io/badge/License-Apache--2.0-7c5cfc?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square)](pyproject.toml)
 [![Prompts](https://img.shields.io/badge/Prompts-30-ff6b6b?style=flat-square)](#whats-inside)
-[![Examples](https://img.shields.io/badge/Examples-13-6bcb77?style=flat-square)](#showcase)
+[![Examples](https://img.shields.io/badge/Examples-30-6bcb77?style=flat-square)](#showcase)
 [![CI](https://github.com/codergl/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/codergl/pet-image-skill/actions)
 
 </div>
@@ -26,7 +26,7 @@
 | Cyberpunk social | Rabbit greeting card | Exotic cyberpunk |
 | ![Husky cyberpunk social prompt](skills/pet-image-skill/references/examples/dogs/no10.png) | ![Holland Lop watercolor card](skills/pet-image-skill/references/examples/rabbits/no13.png) | ![Panther chameleon cyberpunk wallpaper](skills/pet-image-skill/references/examples/exotic/no27.png) |
 
-13 example images are bundled now.
+30 example images are bundled now.
 
 ## Why This Skill
 

@@ -9,7 +9,7 @@
 **不要用于**：卡通/插画/抽象风格的需求（改用对应风格模板）；非该品种的写实需求（替换 markers）。
 
 ## 元数据
-- Image: `references/examples/dogs/no11.png` _(preview pending)_
+- Image: `references/examples/dogs/no11.png`
 - Tags: 萨摩耶, 雪地, 纯白, 冬天
 
 ## 主模板（结构化 JSON）

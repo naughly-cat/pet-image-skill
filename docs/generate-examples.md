@@ -62,7 +62,7 @@ node skills/pet-image-skill/scripts/sync-example-metadata.js
 
 ## 命名规范（重要）
 
-文件名**必须**是 `no<NN>.png`（如 `no01.png`、`no13.png`），与模板编号一一对应。改名会导致网站/sync 脚本对不上。
+文件名**必须**是 `no<NN>.png`（如 `no01.png`、`no13.png`），与模板编号一一对应。改名会导致同步脚本对不上。
 
 ## 模型选择
 
@@ -86,7 +86,7 @@ node skills/pet-image-skill/scripts/sync-example-metadata.js
 ## 跑完之后
 
 1. **检查图片**：肉眼确认品种特征准确（眼色、毛色、体型）、无解剖错误（多余腿/畸形）
-2. **回填到模板**：把模板里的 `- Image: docs/...png _(preview pending)_` 改成实际路径
+2. **回填到模板**：把模板里的 `- Image: references/examples/.../noNN.png _(preview pending)_` 改成实际路径
 3. **同步示例图元数据**：
    ```bash
    node skills/pet-image-skill/scripts/sync-example-metadata.js

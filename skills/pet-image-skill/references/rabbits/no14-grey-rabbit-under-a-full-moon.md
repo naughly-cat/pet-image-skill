@@ -9,7 +9,7 @@
 **不要用于**：需要照片级写真的需求（改用 Realistic 模板）。
 
 ## 元数据
-- Image: `references/examples/rabbits/no14.png` _(preview pending)_
+- Image: `references/examples/rabbits/no14.png`
 - Tags: 兔子, 水彩, 月亮, 诗意
 
 ## 主模板（结构化 JSON）

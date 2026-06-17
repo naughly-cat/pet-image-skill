@@ -9,7 +9,7 @@
 **不要用于**：需要照片级写真的需求（改用 Realistic 模板）。
 
 ## 元数据
-- Image: `references/examples/birds/no24.png` _(preview pending)_
+- Image: `references/examples/birds/no24.png`
 - Tags: 企鹅, 3D, 冰雪, 可爱
 
 ## 主模板（结构化 JSON）

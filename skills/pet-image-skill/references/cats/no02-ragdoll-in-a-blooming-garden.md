@@ -9,7 +9,7 @@
 **不要用于**：卡通/插画/抽象风格的需求（改用对应风格模板）；非该品种的写实需求（替换 markers）。
 
 ## 元数据
-- Image: `references/examples/cats/no02.png` _(preview pending)_
+- Image: `references/examples/cats/no02.png`
 - Tags: 布偶, 花园, 阳光, 写真
 
 ## 主模板（结构化 JSON）

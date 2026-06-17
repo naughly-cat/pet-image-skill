@@ -9,7 +9,7 @@
 **不要用于**：需要照片级写真的需求（改用 Realistic 模板）。
 
 ## 元数据
-- Image: `references/examples/birds/no23.png` _(preview pending)_
+- Image: `references/examples/birds/no23.png`
 - Tags: 猫头鹰, 动漫, 魔法, 可爱
 
 ## 主模板（结构化 JSON）

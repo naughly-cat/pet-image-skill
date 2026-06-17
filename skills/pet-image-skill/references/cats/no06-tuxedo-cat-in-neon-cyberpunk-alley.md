@@ -9,7 +9,7 @@
 **不要用于**：需要照片级写真的需求（改用 Realistic 模板）。
 
 ## 元数据
-- Image: `references/examples/cats/no06.png` _(preview pending)_
+- Image: `references/examples/cats/no06.png`
 - Tags: 猫咪, 赛博朋克, 霓虹, 雨夜
 
 ## 主模板（结构化 JSON）

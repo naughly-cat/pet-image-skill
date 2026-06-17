@@ -19,8 +19,8 @@ Prompt content additions/changes = MINOR; breaking schema changes = MAJOR.
   新增 Python CLI 单元测试。
 - Added a README showcase with 6 representative rendered pet examples.
   README 新增 6 张代表作效果展示。
-- Added 13 bundled example images under `references/examples/<species>/`.
-  新增 13 张随包示例图。
+- Added 30 bundled example images under `references/examples/<species>/`, completing the visual gallery.
+  新增 30 张随包示例图，完整补齐视觉图库。
 - Added a full routing table to `references/gallery.md`.
   `references/gallery.md` 新增完整路由表。
 

@@ -9,7 +9,7 @@
 **不要用于**：需要照片级写真的需求（改用 Realistic 模板）。
 
 ## 元数据
-- Image: `references/examples/exotic/no28.png` _(preview pending)_
+- Image: `references/examples/exotic/no28.png`
 - Tags: 蝴蝶, 机械, 蒸汽朋克, 科幻
 
 ## 主模板（结构化 JSON）

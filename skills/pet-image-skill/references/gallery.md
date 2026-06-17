@@ -36,35 +36,35 @@ Each template file (`no<NN>-<slug>.md`) follows the standard skeleton:
 | No. | Species | Breed | Style | Use | Template | Example |
 |---:|---|---|---|---|---|---|
 | 1 | cat | British Shorthair | Realistic | avatar | [no01-british-shorthair-studio-portrait.md](cats/no01-british-shorthair-studio-portrait.md) | yes |
-| 2 | cat | Ragdoll | Realistic | social | [no02-ragdoll-in-a-blooming-garden.md](cats/no02-ragdoll-in-a-blooming-garden.md) | pending |
+| 2 | cat | Ragdoll | Realistic | social | [no02-ragdoll-in-a-blooming-garden.md](cats/no02-ragdoll-in-a-blooming-garden.md) | yes |
 | 3 | cat | Orange tabby | Watercolor | card | [no03-orange-tabby-watercolor-on-a-windowsill.md](cats/no03-orange-tabby-watercolor-on-a-windowsill.md) | yes |
 | 4 | cat | Persian | Oil painting | avatar | [no04-persian-cat-renaissance-oil-portrait.md](cats/no04-persian-cat-renaissance-oil-portrait.md) | yes |
 | 5 | cat | Scottish Fold | Anime | sticker | [no05-scottish-fold-cherry-blossom-anime-sticker.md](cats/no05-scottish-fold-cherry-blossom-anime-sticker.md) | yes |
-| 6 | cat | Tuxedo | Cyberpunk | wallpaper | [no06-tuxedo-cat-in-neon-cyberpunk-alley.md](cats/no06-tuxedo-cat-in-neon-cyberpunk-alley.md) | pending |
+| 6 | cat | Tuxedo | Cyberpunk | wallpaper | [no06-tuxedo-cat-in-neon-cyberpunk-alley.md](cats/no06-tuxedo-cat-in-neon-cyberpunk-alley.md) | yes |
 | 7 | dog | Golden Retriever | Realistic | wallpaper | [no07-golden-retriever-autumn-park.md](dogs/no07-golden-retriever-autumn-park.md) | yes |
-| 8 | dog | Shiba Inu | Realistic | avatar | [no08-shiba-inu-healing-smile-close-up.md](dogs/no08-shiba-inu-healing-smile-close-up.md) | pending |
+| 8 | dog | Shiba Inu | Realistic | avatar | [no08-shiba-inu-healing-smile-close-up.md](dogs/no08-shiba-inu-healing-smile-close-up.md) | yes |
 | 9 | dog | Pembroke Corgi | 3D cartoon | sticker | [no09-corgi-stylized-3d.md](dogs/no09-corgi-stylized-3d.md) | yes |
 | 10 | dog | Siberian Husky | Cyberpunk | social | [no10-husky-neon-dj-booth.md](dogs/no10-husky-neon-dj-booth.md) | yes |
-| 11 | dog | Samoyed | Realistic | wallpaper | [no11-samoyed-in-pristine-snow.md](dogs/no11-samoyed-in-pristine-snow.md) | pending |
-| 12 | dog | Border Collie | Watercolor | card | [no12-border-collie-watercolor-lavender-field.md](dogs/no12-border-collie-watercolor-lavender-field.md) | pending |
+| 11 | dog | Samoyed | Realistic | wallpaper | [no11-samoyed-in-pristine-snow.md](dogs/no11-samoyed-in-pristine-snow.md) | yes |
+| 12 | dog | Border Collie | Watercolor | card | [no12-border-collie-watercolor-lavender-field.md](dogs/no12-border-collie-watercolor-lavender-field.md) | yes |
 | 13 | rabbit | Holland Lop | Watercolor | card | [no13-holland-lop-in-a-wildflower-meadow.md](rabbits/no13-holland-lop-in-a-wildflower-meadow.md) | yes |
-| 14 | rabbit | Grey rabbit | Watercolor | wallpaper | [no14-grey-rabbit-under-a-full-moon.md](rabbits/no14-grey-rabbit-under-a-full-moon.md) | pending |
+| 14 | rabbit | Grey rabbit | Watercolor | wallpaper | [no14-grey-rabbit-under-a-full-moon.md](rabbits/no14-grey-rabbit-under-a-full-moon.md) | yes |
 | 15 | rabbit | Holland Lop | Anime | sticker | [no15-brown-lop-anime-strawberry-world.md](rabbits/no15-brown-lop-anime-strawberry-world.md) | yes |
-| 16 | rabbit | Netherland Dwarf | Realistic | social | [no16-netherland-dwarf-in-a-teacup.md](rabbits/no16-netherland-dwarf-in-a-teacup.md) | pending |
-| 17 | rabbit | Generic white rabbit | 3D cartoon | social | [no17-white-rabbit-3d-explorer.md](rabbits/no17-white-rabbit-3d-explorer.md) | pending |
-| 18 | rabbit | Lionhead | Holiday | card | [no18-lionhead-rabbit-spring-holiday-card.md](rabbits/no18-lionhead-rabbit-spring-holiday-card.md) | pending |
+| 16 | rabbit | Netherland Dwarf | Realistic | social | [no16-netherland-dwarf-in-a-teacup.md](rabbits/no16-netherland-dwarf-in-a-teacup.md) | yes |
+| 17 | rabbit | Generic white rabbit | 3D cartoon | social | [no17-white-rabbit-3d-explorer.md](rabbits/no17-white-rabbit-3d-explorer.md) | yes |
+| 18 | rabbit | Lionhead | Holiday | card | [no18-lionhead-rabbit-spring-holiday-card.md](rabbits/no18-lionhead-rabbit-spring-holiday-card.md) | yes |
 | 19 | bird | Blue-and-gold Macaw | Realistic | wallpaper | [no19-blue-and-gold-macaw-on-a-tropical-branch.md](birds/no19-blue-and-gold-macaw-on-a-tropical-branch.md) | yes |
-| 20 | bird | Eurasian Eagle Owl | Realistic | avatar | [no20-eagle-owl-in-moonlight.md](birds/no20-eagle-owl-in-moonlight.md) | pending |
+| 20 | bird | Eurasian Eagle Owl | Realistic | avatar | [no20-eagle-owl-in-moonlight.md](birds/no20-eagle-owl-in-moonlight.md) | yes |
 | 21 | bird | Peach-faced Lovebird | Watercolor | card | [no21-lovebirds-on-a-cherry-branch-watercolor.md](birds/no21-lovebirds-on-a-cherry-branch-watercolor.md) | yes |
-| 22 | bird | Common Kingfisher | Ink/Chinese | wallpaper | [no22-kingfisher-at-a-lotus-pond-ink-watercolor.md](birds/no22-kingfisher-at-a-lotus-pond-ink-watercolor.md) | pending |
-| 23 | bird | Generic owl | Anime | sticker | [no23-chibi-baby-owl-anime-wizard.md](birds/no23-chibi-baby-owl-anime-wizard.md) | pending |
-| 24 | bird | Emperor penguin chick | 3D cartoon | social | [no24-3d-baby-penguin-on-ice.md](birds/no24-3d-baby-penguin-on-ice.md) | pending |
+| 22 | bird | Common Kingfisher | Ink/Chinese | wallpaper | [no22-kingfisher-at-a-lotus-pond-ink-watercolor.md](birds/no22-kingfisher-at-a-lotus-pond-ink-watercolor.md) | yes |
+| 23 | bird | Generic owl | Anime | sticker | [no23-chibi-baby-owl-anime-wizard.md](birds/no23-chibi-baby-owl-anime-wizard.md) | yes |
+| 24 | bird | Emperor penguin chick | 3D cartoon | social | [no24-3d-baby-penguin-on-ice.md](birds/no24-3d-baby-penguin-on-ice.md) | yes |
 | 25 | exotic | Syrian (Golden) Hamster | 3D cartoon | social | [no25-syrian-hamster-in-a-cozy-3d-house.md](exotic/no25-syrian-hamster-in-a-cozy-3d-house.md) | yes |
-| 26 | exotic | African Pygmy Hedgehog | 3D cartoon | sticker | [no26-hedgehog-3d-baker.md](exotic/no26-hedgehog-3d-baker.md) | pending |
+| 26 | exotic | African Pygmy Hedgehog | 3D cartoon | sticker | [no26-hedgehog-3d-baker.md](exotic/no26-hedgehog-3d-baker.md) | yes |
 | 27 | exotic | Panther Chameleon | Cyberpunk | wallpaper | [no27-panther-chameleon-bioluminescent-cyberpunk.md](exotic/no27-panther-chameleon-bioluminescent-cyberpunk.md) | yes |
-| 28 | exotic | (fantasy) butterfly | Cyberpunk | wallpaper | [no28-mechanical-butterfly-steampunk-cyberpunk.md](exotic/no28-mechanical-butterfly-steampunk-cyberpunk.md) | pending |
-| 29 | exotic | Chinchilla | Anime | avatar | [no29-chinchilla-storybook-forest-spirit.md](exotic/no29-chinchilla-storybook-forest-spirit.md) | pending |
-| 30 | exotic | Ryukin goldfish | Ink/Chinese | card | [no30-ryukin-goldfish-chinese-ink-watercolor.md](exotic/no30-ryukin-goldfish-chinese-ink-watercolor.md) | pending |
+| 28 | exotic | (fantasy) butterfly | Cyberpunk | wallpaper | [no28-mechanical-butterfly-steampunk-cyberpunk.md](exotic/no28-mechanical-butterfly-steampunk-cyberpunk.md) | yes |
+| 29 | exotic | Chinchilla | Anime | avatar | [no29-chinchilla-storybook-forest-spirit.md](exotic/no29-chinchilla-storybook-forest-spirit.md) | yes |
+| 30 | exotic | Ryukin goldfish | Ink/Chinese | card | [no30-ryukin-goldfish-chinese-ink-watercolor.md](exotic/no30-ryukin-goldfish-chinese-ink-watercolor.md) | yes |
 
 ## Adding a new prompt
 

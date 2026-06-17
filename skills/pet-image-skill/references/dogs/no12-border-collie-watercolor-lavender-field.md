@@ -9,7 +9,7 @@
 **不要用于**：需要照片级写真的需求（改用 Realistic 模板）。
 
 ## 元数据
-- Image: `references/examples/dogs/no12.png` _(preview pending)_
+- Image: `references/examples/dogs/no12.png`
 - Tags: 边牧, 水彩, 奔跑, 薰衣草
 
 ## 主模板（结构化 JSON）
