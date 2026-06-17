@@ -2,43 +2,45 @@
 
 # pet-image-skill
 
-**Turn pet photos into avatars, stickers, wallpapers, memorial art, and breed-accurate pet portraits.**
+**Turn pet photos into polished avatars, stickers, wallpapers, memorial art, and breed-accurate portraits.**
 
-*GPT Image 2 CLI · Reference-image editing · Breed-aware prompt gallery · Claude / ChatGPT / Cursor / Codex*
+*A runnable GPT Image 2 pet-image workflow for Claude, ChatGPT, Cursor, Codex, and local CLI users.*
 
 [中文文档](README.zh.md)
 
 [![License: Apache--2.0](https://img.shields.io/badge/License-Apache--2.0-7c5cfc?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square)](pyproject.toml)
 [![Prompts](https://img.shields.io/badge/Prompts-30-ff6b6b?style=flat-square)](#whats-inside)
-[![Examples](https://img.shields.io/badge/Examples-30-6bcb77?style=flat-square)](#showcase)
+[![Examples](https://img.shields.io/badge/Examples-30-6bcb77?style=flat-square)](#full-gallery)
 [![CI](https://github.com/codergl/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/codergl/pet-image-skill/actions)
+
+<p>
+  <a href="#quick-start"><strong>Quick Start</strong></a> ·
+  <a href="#full-gallery"><strong>Full Gallery</strong></a> ·
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="#contributing"><strong>Contribute</strong></a>
+</p>
+
+<img src="docs/assets/gallery-mosaic.jpg" alt="pet-image-skill gallery mosaic with 30 generated pet examples" width="100%">
+
+**30 curated pet prompts · 30 bundled visual examples · local GPT Image 2 CLI · host-tool fallback**
 
 </div>
 
 ---
 
-## Showcase
+## What You Get
 
-| Studio portrait | Watercolor card | 3D sticker |
-|---|---|---|
-| ![British Shorthair studio portrait](skills/pet-image-skill/references/examples/cats/no01.png) | ![Orange tabby watercolor card](skills/pet-image-skill/references/examples/cats/no03.png) | ![Corgi 3D sticker](skills/pet-image-skill/references/examples/dogs/no09.png) |
-| Cyberpunk social | Rabbit greeting card | Exotic cyberpunk |
-| ![Husky cyberpunk social prompt](skills/pet-image-skill/references/examples/dogs/no10.png) | ![Holland Lop watercolor card](skills/pet-image-skill/references/examples/rabbits/no13.png) | ![Panther chameleon cyberpunk wallpaper](skills/pet-image-skill/references/examples/exotic/no27.png) |
-
-30 example images are bundled now.
-
-## Why This Skill
-
-Generic image prompts often turn a specific pet into a generic animal. `pet-image-skill` focuses on identity preservation and breed accuracy:
+Generic image prompts often turn a specific pet into a generic animal. `pet-image-skill` is built for the pet workflows people actually want: profile avatars, stickers, phone wallpapers, social posts, greeting cards, and memorial portraits.
 
 | Feature | What it means |
 |---|---|
-| Pet photo editing | Use `-i pet.png` to preserve identity while changing style, background, or use case. |
-| Ready-to-run CLI | `pet-image` and `skills/pet-image-skill/scripts/generate.py` can call GPT Image 2 directly when `OPENAI_API_KEY` is set. |
+| Photo-to-art workflows | Use `-i pet.png` to preserve identity while changing style, background, format, or use case. |
+| Ready-to-run CLI | `pet-image` and `skills/pet-image-skill/scripts/generate.py` call GPT Image 2 directly when `OPENAI_API_KEY` is set. |
 | Breed-accurate prompts | Each template names exact breed markers such as coat, eyes, ears, body shape, and proportions. |
-| Pet-safe anatomy | Prompts include guards against warped faces, extra limbs, mutant paws, and broken body structure. |
-| Host fallback | No key or no local Python? Use the same skill as a high-quality prompt writer for ChatGPT, Claude, Cursor, or Codex image tools. |
+| Pet-safe anatomy | Prompt guards reduce warped faces, extra limbs, mutant paws, and broken body structure. |
+| Agent-ready fallback | No local key? Use the same skill as a high-quality prompt writer for ChatGPT, Claude, Cursor, or Codex image tools. |
+| Visual proof | All 30 prompt templates include bundled example images so users can judge the style before running anything. |
 
 ## Quick Start
 
@@ -87,6 +89,50 @@ python3 skills/pet-image-skill/scripts/generate.py \
   --preset portrait \
   -f garden-portrait.png
 ```
+
+## Full Gallery
+
+All 30 generated examples are bundled in the repository under `skills/pet-image-skill/references/examples/`.
+
+### Cats
+
+| British Shorthair studio portrait | Ragdoll garden portrait | Orange tabby watercolor |
+|---|---|---|
+| ![British Shorthair studio portrait](skills/pet-image-skill/references/examples/cats/no01.png) | ![Ragdoll in a blooming garden](skills/pet-image-skill/references/examples/cats/no02.png) | ![Orange tabby watercolor on a windowsill](skills/pet-image-skill/references/examples/cats/no03.png) |
+| Persian oil portrait | Scottish Fold anime sticker | Tuxedo cyberpunk wallpaper |
+| ![Persian cat Renaissance oil portrait](skills/pet-image-skill/references/examples/cats/no04.png) | ![Scottish Fold cherry blossom anime sticker](skills/pet-image-skill/references/examples/cats/no05.png) | ![Tuxedo cat in neon cyberpunk alley](skills/pet-image-skill/references/examples/cats/no06.png) |
+
+### Dogs
+
+| Golden Retriever autumn park | Shiba Inu avatar | Corgi 3D sticker |
+|---|---|---|
+| ![Golden Retriever in an autumn park](skills/pet-image-skill/references/examples/dogs/no07.png) | ![Shiba Inu healing smile close-up](skills/pet-image-skill/references/examples/dogs/no08.png) | ![Corgi stylized 3D sticker](skills/pet-image-skill/references/examples/dogs/no09.png) |
+| Husky cyberpunk social | Samoyed snow wallpaper | Border Collie watercolor |
+| ![Husky neon DJ booth](skills/pet-image-skill/references/examples/dogs/no10.png) | ![Samoyed in pristine snow](skills/pet-image-skill/references/examples/dogs/no11.png) | ![Border Collie watercolor lavender field](skills/pet-image-skill/references/examples/dogs/no12.png) |
+
+### Rabbits
+
+| Holland Lop meadow card | Grey rabbit moon wallpaper | Brown Lop anime sticker |
+|---|---|---|
+| ![Holland Lop in a wildflower meadow](skills/pet-image-skill/references/examples/rabbits/no13.png) | ![Grey rabbit under a full moon](skills/pet-image-skill/references/examples/rabbits/no14.png) | ![Brown Lop anime strawberry world](skills/pet-image-skill/references/examples/rabbits/no15.png) |
+| Netherland Dwarf teacup | White rabbit 3D explorer | Lionhead spring card |
+| ![Netherland Dwarf in a teacup](skills/pet-image-skill/references/examples/rabbits/no16.png) | ![White rabbit 3D explorer](skills/pet-image-skill/references/examples/rabbits/no17.png) | ![Lionhead rabbit spring holiday card](skills/pet-image-skill/references/examples/rabbits/no18.png) |
+
+### Birds
+
+| Blue-and-gold Macaw | Eagle owl moon portrait | Lovebirds watercolor |
+|---|---|---|
+| ![Blue-and-gold Macaw on a tropical branch](skills/pet-image-skill/references/examples/birds/no19.png) | ![Eagle owl in moonlight](skills/pet-image-skill/references/examples/birds/no20.png) | ![Lovebirds on a cherry branch watercolor](skills/pet-image-skill/references/examples/birds/no21.png) |
+| Kingfisher ink watercolor | Chibi baby owl wizard | Baby penguin 3D |
+| ![Kingfisher at a lotus pond ink watercolor](skills/pet-image-skill/references/examples/birds/no22.png) | ![Chibi baby owl anime wizard](skills/pet-image-skill/references/examples/birds/no23.png) | ![3D baby penguin on ice](skills/pet-image-skill/references/examples/birds/no24.png) |
+
+### Exotic Pets
+
+| Syrian hamster 3D house | Hedgehog baker sticker | Panther chameleon cyberpunk |
+|---|---|---|
+| ![Syrian hamster in a cozy 3D house](skills/pet-image-skill/references/examples/exotic/no25.png) | ![Hedgehog 3D baker](skills/pet-image-skill/references/examples/exotic/no26.png) | ![Panther chameleon bioluminescent cyberpunk](skills/pet-image-skill/references/examples/exotic/no27.png) |
+| Mechanical butterfly | Chinchilla forest spirit | Ryukin goldfish ink watercolor |
+| ![Mechanical butterfly steampunk cyberpunk](skills/pet-image-skill/references/examples/exotic/no28.png) | ![Chinchilla storybook forest spirit](skills/pet-image-skill/references/examples/exotic/no29.png) | ![Ryukin goldfish Chinese ink watercolor](skills/pet-image-skill/references/examples/exotic/no30.png) |
 
 ## Install
 
@@ -175,15 +221,14 @@ python3 skills/pet-image-skill/scripts/generate.py --help
 npm pack --dry-run
 ```
 
-Before a public release, complete the full visual gallery:
+Before a public release, verify the full visual gallery:
 
 ```bash
-# After setting GEMINI_API_KEY
-npm run examples:generate-missing
 npm run validate:examples
+npm run examples:list-missing
 ```
 
-`validate:examples` passes only when all 30 prompt entries have real bundled images and no `preview pending` markers remain.
+`validate:examples` passes only when all 30 prompt entries have real bundled images and no `preview pending` markers remain. `examples:list-missing` should report `0 missing examples`.
 
 ## Contributing
 

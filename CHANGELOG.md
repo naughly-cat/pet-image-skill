@@ -31,6 +31,8 @@ Prompt content additions/changes = MINOR; breaking schema changes = MAJOR.
   将 Skill 定位从纯提示词/宿主出图升级为 CLI 优先、本地渲染、宿主兜底和纯顾问回退。
 - Updated README / README.zh quick start around pet photo to avatar/sticker/wallpaper/memorial workflows.
   更新 README / README.zh，突出宠物照片转头像、贴纸、壁纸和纪念画。
+- Reworked README / README.zh first-view presentation with a 30-image gallery mosaic and complete species galleries.
+  重做 README / README.zh 的 GitHub 首屏展示，加入 30 图拼图和完整物种图库。
 - Expanded validation workflow guidance to include CLI smoke tests and package dry-run.
   扩展验证流程，加入 CLI smoke test 与打包 dry-run。
 - Marked multi-agent compatibility more honestly as verified / documented / host-dependent instead of blanket "fully supported".

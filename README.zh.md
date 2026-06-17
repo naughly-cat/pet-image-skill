@@ -2,43 +2,45 @@
 
 # pet-image-skill
 
-**把宠物照片变成头像、贴纸、壁纸、纪念画，也能生成品种准确的宠物肖像。**
+**把宠物照片变成精致头像、贴纸、壁纸、纪念画，也能生成品种准确的宠物肖像。**
 
-*GPT Image 2 CLI · 参考图编辑 · 品种精准提示词库 · Claude / ChatGPT / Cursor / Codex*
+*面向 Claude、ChatGPT、Cursor、Codex 和本地 CLI 的可运行 GPT Image 2 宠物图像工作流。*
 
 [English](README.md)
 
 [![License: Apache--2.0](https://img.shields.io/badge/License-Apache--2.0-7c5cfc?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square)](pyproject.toml)
 [![提示词](https://img.shields.io/badge/提示词-30-ff6b6b?style=flat-square)](#内容结构)
-[![示例图](https://img.shields.io/badge/示例图-30-6bcb77?style=flat-square)](#效果展示)
+[![示例图](https://img.shields.io/badge/示例图-30-6bcb77?style=flat-square)](#完整图库)
 [![CI](https://github.com/codergl/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/codergl/pet-image-skill/actions)
+
+<p>
+  <a href="#快速上手"><strong>快速上手</strong></a> ·
+  <a href="#完整图库"><strong>完整图库</strong></a> ·
+  <a href="#安装"><strong>安装</strong></a> ·
+  <a href="#参与贡献"><strong>参与贡献</strong></a>
+</p>
+
+<img src="docs/assets/gallery-mosaic.jpg" alt="pet-image-skill 30 张宠物示例图拼图" width="100%">
+
+**30 条精选宠物提示词 · 30 张随包示例图 · 本地 GPT Image 2 CLI · 宿主图像工具兜底**
 
 </div>
 
 ---
 
-## 效果展示
+## 能做什么
 
-| 棚拍肖像 | 水彩贺卡 | 3D 贴纸 |
-|---|---|---|
-| ![英短棚拍肖像](skills/pet-image-skill/references/examples/cats/no01.png) | ![橘猫水彩贺卡](skills/pet-image-skill/references/examples/cats/no03.png) | ![柯基 3D 贴纸](skills/pet-image-skill/references/examples/dogs/no09.png) |
-| 赛博社交图 | 兔子贺卡 | 异宠赛博 |
-| ![哈士奇赛博社交图](skills/pet-image-skill/references/examples/dogs/no10.png) | ![荷兰垂耳兔水彩贺卡](skills/pet-image-skill/references/examples/rabbits/no13.png) | ![变色龙赛博壁纸](skills/pet-image-skill/references/examples/exotic/no27.png) |
-
-当前已随包附带 30 张示例图。
-
-## 为什么需要这个 Skill
-
-通用图像提示词经常把具体宠物变成普通动物。`pet-image-skill` 重点解决“像不像我家宠物”和“品种准不准”：
+通用图像提示词经常把具体宠物变成普通动物。`pet-image-skill` 专门面向真实宠物工作流：头像、贴纸、手机壁纸、社交图、贺卡、纪念肖像。
 
 | 能力 | 含义 |
 |---|---|
-| 宠物照片编辑 | 用 `-i pet.png` 保留宠物身份，同时改变风格、背景或用途。 |
-| 可直接运行 | 设置 `OPENAI_API_KEY` 后，`pet-image` / `scripts/generate.py` 可以直接调用 GPT Image 2。 |
+| 照片转艺术图 | 用 `-i pet.png` 保留宠物身份，同时改变风格、背景、画幅或用途。 |
+| 可直接运行 | 设置 `OPENAI_API_KEY` 后，`pet-image` / `scripts/generate.py` 可直接调用 GPT Image 2。 |
 | 品种准确 | 每条模板写明毛色、眼睛、耳型、体态、比例等品种标志。 |
-| 解剖安全 | 提示词包含防畸形约束，减少怪脸、多腿、变形爪。 |
-| 宿主兜底 | 没有本地 Key 或 Python 时，也可以作为高质量 prompt skill 交给 ChatGPT、Claude、Cursor、Codex 出图。 |
+| 解剖安全 | 提示词包含防畸形约束，减少怪脸、多腿、变形爪和错误结构。 |
+| Agent 兜底 | 没有本地 Key 时，也可作为高质量 prompt skill 交给 ChatGPT、Claude、Cursor、Codex 出图。 |
+| 视觉可信 | 30 条模板都带真实示例图，用户能先看效果再决定是否使用。 |
 
 ## 快速上手
 
@@ -87,6 +89,50 @@ python3 skills/pet-image-skill/scripts/generate.py \
   --preset portrait \
   -f garden-portrait.png
 ```
+
+## 完整图库
+
+仓库已随包提供全部 30 张生成示例图，路径为 `skills/pet-image-skill/references/examples/`。
+
+### 猫
+
+| 英短棚拍肖像 | 布偶花园肖像 | 橘猫水彩 |
+|---|---|---|
+| ![英短棚拍肖像](skills/pet-image-skill/references/examples/cats/no01.png) | ![布偶猫花园肖像](skills/pet-image-skill/references/examples/cats/no02.png) | ![橘猫窗边水彩](skills/pet-image-skill/references/examples/cats/no03.png) |
+| 波斯猫油画 | 折耳猫动漫贴纸 | 奶牛猫赛博壁纸 |
+| ![波斯猫文艺复兴油画肖像](skills/pet-image-skill/references/examples/cats/no04.png) | ![折耳猫樱花动漫贴纸](skills/pet-image-skill/references/examples/cats/no05.png) | ![奶牛猫霓虹赛博巷道](skills/pet-image-skill/references/examples/cats/no06.png) |
+
+### 狗
+
+| 金毛秋日公园 | 柴犬头像 | 柯基 3D 贴纸 |
+|---|---|---|
+| ![金毛秋日公园肖像](skills/pet-image-skill/references/examples/dogs/no07.png) | ![柴犬治愈微笑头像](skills/pet-image-skill/references/examples/dogs/no08.png) | ![柯基风格化 3D 贴纸](skills/pet-image-skill/references/examples/dogs/no09.png) |
+| 哈士奇赛博社交图 | 萨摩耶雪地壁纸 | 边牧水彩 |
+| ![哈士奇霓虹 DJ 台](skills/pet-image-skill/references/examples/dogs/no10.png) | ![萨摩耶纯净雪地](skills/pet-image-skill/references/examples/dogs/no11.png) | ![边牧薰衣草田水彩](skills/pet-image-skill/references/examples/dogs/no12.png) |
+
+### 兔子
+
+| 荷兰垂耳兔草地贺卡 | 灰兔月夜壁纸 | 棕色垂耳兔动漫贴纸 |
+|---|---|---|
+| ![荷兰垂耳兔野花草地](skills/pet-image-skill/references/examples/rabbits/no13.png) | ![灰兔满月夜景](skills/pet-image-skill/references/examples/rabbits/no14.png) | ![棕色垂耳兔草莓动漫世界](skills/pet-image-skill/references/examples/rabbits/no15.png) |
+| 侏儒兔茶杯 | 白兔 3D 探险家 | 狮子兔春日贺卡 |
+| ![侏儒兔茶杯肖像](skills/pet-image-skill/references/examples/rabbits/no16.png) | ![白兔 3D 探险家](skills/pet-image-skill/references/examples/rabbits/no17.png) | ![狮子兔春日节庆贺卡](skills/pet-image-skill/references/examples/rabbits/no18.png) |
+
+### 鸟
+
+| 蓝黄金刚鹦鹉 | 雕鸮月光肖像 | 爱情鸟水彩 |
+|---|---|---|
+| ![蓝黄金刚鹦鹉热带树枝](skills/pet-image-skill/references/examples/birds/no19.png) | ![雕鸮月光肖像](skills/pet-image-skill/references/examples/birds/no20.png) | ![爱情鸟樱花枝水彩](skills/pet-image-skill/references/examples/birds/no21.png) |
+| 翠鸟水墨 | Q 版猫头鹰魔法师 | 小企鹅 3D |
+| ![翠鸟荷塘水墨](skills/pet-image-skill/references/examples/birds/no22.png) | ![Q 版小猫头鹰动漫魔法师](skills/pet-image-skill/references/examples/birds/no23.png) | ![3D 小企鹅冰面肖像](skills/pet-image-skill/references/examples/birds/no24.png) |
+
+### 异宠
+
+| 叙利亚仓鼠 3D 小屋 | 刺猬烘焙师贴纸 | 豹纹变色龙赛博图 |
+|---|---|---|
+| ![叙利亚仓鼠温馨 3D 小屋](skills/pet-image-skill/references/examples/exotic/no25.png) | ![刺猬 3D 烘焙师](skills/pet-image-skill/references/examples/exotic/no26.png) | ![豹纹变色龙生物荧光赛博场景](skills/pet-image-skill/references/examples/exotic/no27.png) |
+| 机械蝴蝶 | 龙猫森林精灵 | 琉金金鱼水墨 |
+| ![机械蝴蝶蒸汽朋克赛博图](skills/pet-image-skill/references/examples/exotic/no28.png) | ![龙猫故事书森林精灵](skills/pet-image-skill/references/examples/exotic/no29.png) | ![琉金金鱼中国水墨](skills/pet-image-skill/references/examples/exotic/no30.png) |
 
 ## 安装
 
@@ -173,15 +219,14 @@ python3 skills/pet-image-skill/scripts/generate.py --help
 npm pack --dry-run
 ```
 
-公开发布前，补齐完整视觉图库：
+公开发布前，验证完整视觉图库：
 
 ```bash
-# 配置 GEMINI_API_KEY 后执行
-npm run examples:generate-missing
 npm run validate:examples
+npm run examples:list-missing
 ```
 
-只有 30 条 prompt 全部拥有真实随包示例图、且不再包含 `preview pending` 标记时，`validate:examples` 才会通过。
+只有 30 条 prompt 全部拥有真实随包示例图、且不再包含 `preview pending` 标记时，`validate:examples` 才会通过。`examples:list-missing` 应输出 `0 missing examples`。
 
 ## 参与贡献
 
