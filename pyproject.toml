@@ -1,0 +1,49 @@
+[project]
+name = "pet-image-cli"
+version = "1.0.0"
+description = "Breed-accurate pet image generation and reference-image editing CLI for pet-image-skill."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [
+  { name = "codergl" },
+]
+keywords = [
+  "pet-image",
+  "pet-image-skill",
+  "gpt-image-2",
+  "openai",
+  "image-generation",
+  "image-editing",
+  "pet-portrait",
+  "pet-avatar",
+  "pet-sticker",
+  "agent-skill",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+  "openai>=1.55",
+  "python-dotenv>=1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/codergl/pet-image-skill"
+Repository = "https://github.com/codergl/pet-image-skill"
+Issues = "https://github.com/codergl/pet-image-skill/issues"
+
+[project.scripts]
+pet-image = "pet_image_cli.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

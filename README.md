@@ -1,0 +1,201 @@
+<div align="center">
+
+# pet-image-skill
+
+**Turn pet photos into avatars, stickers, wallpapers, memorial art, and breed-accurate pet portraits.**
+
+*GPT Image 2 CLI · Reference-image editing · Breed-aware prompt gallery · Claude / ChatGPT / Cursor / Codex*
+
+[中文文档](README.zh.md)
+
+[![License: Apache--2.0](https://img.shields.io/badge/License-Apache--2.0-7c5cfc?style=flat-square)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square)](pyproject.toml)
+[![Prompts](https://img.shields.io/badge/Prompts-30-ff6b6b?style=flat-square)](#whats-inside)
+[![Examples](https://img.shields.io/badge/Examples-13-6bcb77?style=flat-square)](#showcase)
+[![CI](https://github.com/codergl/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/codergl/pet-image-skill/actions)
+
+</div>
+
+---
+
+## Showcase
+
+| Studio portrait | Watercolor card | 3D sticker |
+|---|---|---|
+| ![British Shorthair studio portrait](skills/pet-image-skill/references/examples/cats/no01.png) | ![Orange tabby watercolor card](skills/pet-image-skill/references/examples/cats/no03.png) | ![Corgi 3D sticker](skills/pet-image-skill/references/examples/dogs/no09.png) |
+| Cyberpunk social | Rabbit greeting card | Exotic cyberpunk |
+| ![Husky cyberpunk social prompt](skills/pet-image-skill/references/examples/dogs/no10.png) | ![Holland Lop watercolor card](skills/pet-image-skill/references/examples/rabbits/no13.png) | ![Panther chameleon cyberpunk wallpaper](skills/pet-image-skill/references/examples/exotic/no27.png) |
+
+13 example images are bundled now.
+
+## Why This Skill
+
+Generic image prompts often turn a specific pet into a generic animal. `pet-image-skill` focuses on identity preservation and breed accuracy:
+
+| Feature | What it means |
+|---|---|
+| Pet photo editing | Use `-i pet.png` to preserve identity while changing style, background, or use case. |
+| Ready-to-run CLI | `pet-image` and `skills/pet-image-skill/scripts/generate.py` can call GPT Image 2 directly when `OPENAI_API_KEY` is set. |
+| Breed-accurate prompts | Each template names exact breed markers such as coat, eyes, ears, body shape, and proportions. |
+| Pet-safe anatomy | Prompts include guards against warped faces, extra limbs, mutant paws, and broken body structure. |
+| Host fallback | No key or no local Python? Use the same skill as a high-quality prompt writer for ChatGPT, Claude, Cursor, or Codex image tools. |
+
+## Quick Start
+
+### 1. Try without API calls
+
+```bash
+cd pet-image-skill
+python3 skills/pet-image-skill/scripts/generate.py \
+  --dry-run \
+  -p "soft studio avatar" \
+  --preset avatar \
+  --breed "Shiba Inu" \
+  --pet-name "Mochi"
+```
+
+### 2. Render with GPT Image 2
+
+```bash
+export OPENAI_API_KEY="sk-..."
+
+python3 skills/pet-image-skill/scripts/generate.py \
+  -p "soft studio avatar" \
+  --preset avatar \
+  --breed "Shiba Inu" \
+  --pet-name "Mochi" \
+  -f mochi-avatar.png
+```
+
+### 3. Turn your pet photo into a sticker
+
+```bash
+python3 skills/pet-image-skill/scripts/generate.py \
+  -p "turn this pet into a cheerful die-cut sticker" \
+  -i my-pet.png \
+  --preset sticker \
+  -f sticker.png
+```
+
+### 4. Replace only the background
+
+```bash
+python3 skills/pet-image-skill/scripts/generate.py \
+  -p "replace the background with a quiet flower garden; keep the pet unchanged" \
+  -i my-pet.png \
+  -m background-mask.png \
+  --preset portrait \
+  -f garden-portrait.png
+```
+
+## Install
+
+### As a Python CLI
+
+```bash
+cd pet-image-skill
+python3 -m pip install -e .
+pet-image --help
+```
+
+Or, after publishing the repo:
+
+```bash
+uvx --from git+https://github.com/codergl/pet-image-skill pet-image -p "a Corgi sticker" --preset sticker
+```
+
+### As an Agent Skill
+
+```bash
+ln -s "$(pwd)/skills/pet-image-skill" ~/.claude/skills/pet-image-skill
+```
+
+For ChatGPT, Codex, Cursor, Gemini CLI, or OpenCode, copy/reference `skills/pet-image-skill/SKILL.md` and its `references/` + `scripts/` folders.
+
+## Render Modes
+
+Probe with:
+
+```bash
+node skills/pet-image-skill/scripts/check-mode.js --json
+```
+
+| Mode | When | What happens |
+|---|---|---|
+| A · local-render | `OPENAI_API_KEY` is set and local CLI is available | Call `pet-image` or `scripts/generate.py` to generate/edit images directly. |
+| B · host-delegate | Host has an image tool or user avoids local key use | Skill writes the final prompt and hands it to the host image tool. |
+| C · advisor-only | No key and no host image tool | Skill outputs structured JSON + plain prompt. It never pretends an image was generated. |
+
+## Common Workflows
+
+```bash
+# Avatar
+pet-image -p "premium profile avatar" -i pet.png --preset avatar --breed "British Shorthair"
+
+# Sticker
+pet-image -p "cute die-cut sticker with playful expression" -i pet.png --preset sticker
+
+# Phone wallpaper
+pet-image -p "cinematic autumn park wallpaper" -i pet.png --preset wallpaper --size tall
+
+# Memorial portrait
+pet-image -p "warm peaceful memorial portrait with soft golden light" -i pet.png --preset memorial
+```
+
+## What's Inside
+
+```
+pet-image-skill/
+├── pyproject.toml
+├── src/pet_image_cli/cli.py
+├── tests/test_cli.py
+└── skills/pet-image-skill/
+    ├── SKILL.md
+    ├── scripts/
+    │   ├── generate.py
+    │   ├── check-mode.js
+    │   └── validate-prompts.js
+    └── references/
+        ├── gallery.md
+        ├── craft.md
+        ├── pet-breeds.md
+        ├── workflows.md
+        ├── cats/ dogs/ rabbits/ birds/ exotic/
+        └── examples/
+```
+
+The gallery contains 30 structured prompts across 5 species and 8 current styles. Each prompt is a standalone Markdown template with metadata, JSON prompt fields, variants, and pitfalls.
+
+## Develop & Validate
+
+```bash
+npm run validate
+python3 -m unittest discover -s tests -v
+python3 skills/pet-image-skill/scripts/generate.py --help
+npm pack --dry-run
+```
+
+Before a public release, complete the full visual gallery:
+
+```bash
+# After setting GEMINI_API_KEY
+npm run examples:generate-missing
+npm run validate:examples
+```
+
+`validate:examples` passes only when all 30 prompt entries have real bundled images and no `preview pending` markers remain.
+
+## Contributing
+
+Contributions are welcome, especially:
+
+- new breed-accurate prompt templates
+- generated example images
+- reference-photo editing workflows
+- CLI improvements and smoke tests
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) / [中文贡献指南](CONTRIBUTING.zh.md).
+
+## License
+
+[Apache-2.0](LICENSE) © codergl

@@ -1,0 +1,53 @@
+{
+  "name": "pet-image-skill",
+  "version": "1.0.0",
+  "description": "Runnable pet-focused GPT Image 2 skill and CLI for pet avatars, stickers, wallpapers, memorial art, and breed-accurate portraits.",
+  "main": "skills/pet-image-skill/SKILL.md",
+  "files": [
+    ".claude-plugin/",
+    "skills/",
+    "src/",
+    "tests/",
+    "docs/",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "CONTRIBUTING.zh.md",
+    "LICENSE",
+    "README.md",
+    "README.zh.md",
+    "SECURITY.md",
+    "manifest.json",
+    "pyproject.toml",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "!**/*.pyo"
+  ],
+  "scripts": {
+    "validate": "node skills/pet-image-skill/scripts/validate-prompts.js --dir",
+    "validate:examples": "node skills/pet-image-skill/scripts/validate-examples.js",
+    "sync:examples": "node skills/pet-image-skill/scripts/sync-example-metadata.js",
+    "examples:list-missing": "node docs/generate-examples.gemini.js --list-missing",
+    "examples:generate-missing": "node docs/generate-examples.gemini.js --missing",
+    "check-mode": "node skills/pet-image-skill/scripts/check-mode.js",
+    "test": "python3 -m unittest discover -s tests -v",
+    "cli:dry-run": "python3 skills/pet-image-skill/scripts/generate.py --dry-run -p \"a Shiba Inu avatar\" --preset avatar --breed \"Shiba Inu\"",
+    "launcher:help": "python3 skills/pet-image-skill/scripts/generate.py --help",
+    "pack:dry-run": "npm pack --dry-run"
+  },
+  "keywords": [
+    "pet", "animal", "cat", "dog", "rabbit", "bird", "exotic",
+    "gpt-image-2", "prompt-gallery", "prompt-library", "agent-skill",
+    "claude-code", "chatgpt", "cursor", "image-generation", "prompt-engineering"
+  ],
+  "author": "codergl",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codergl/pet-image-skill.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

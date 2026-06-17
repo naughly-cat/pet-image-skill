@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Env / secrets（切勿提交密钥）
+.env
+.env.local
+.env.*.local
+.gateway.env
+
+# Generated artifacts
+dist/
+*.zip
+*.sha256
+
+# Local render output
+pet-image-output/
+garden-gpt-image-2/
+prompt/
+image/
+
+# Logs
+*.log
+npm-debug.log*

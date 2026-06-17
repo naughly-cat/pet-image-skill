@@ -1,0 +1,8 @@
+{
+  "name": "pet-image-skill",
+  "description": "Runnable pet-focused GPT Image 2 skill and CLI for pet avatars, stickers, wallpapers, memorial art, and breed-accurate portraits.",
+  "version": "1.0.0",
+  "author": { "name": "codergl", "url": "https://github.com/codergl" },
+  "license": "Apache-2.0",
+  "keywords": ["pet", "animal", "cat", "dog", "rabbit", "bird", "exotic", "gpt-image-2", "prompt-gallery", "prompt-library", "agent-skill"]
+}

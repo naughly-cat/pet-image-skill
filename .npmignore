@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+pet-image-output/
+.env
+.env.local
+.gateway.env

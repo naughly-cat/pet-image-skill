@@ -1,0 +1,58 @@
+# CI: validate pet-image-skill prompts and runnable CLI smoke tests.
+
+name: validate-pet-image-skill
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'docs/**'
+      - 'package.json'
+      - 'pyproject.toml'
+      - '.github/workflows/validate-prompts.yml'
+  pull_request:
+    paths:
+      - 'skills/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'docs/**'
+      - 'package.json'
+      - 'pyproject.toml'
+      - '.github/workflows/validate-prompts.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate pet prompts (JSON schema)
+        working-directory: ${{ github.workspace }}
+        run: |
+          node skills/pet-image-skill/scripts/validate-prompts.js --dir
+
+      - name: Run Python CLI tests
+        working-directory: ${{ github.workspace }}
+        run: |
+          python -m unittest discover -s tests -v
+
+      - name: Smoke test skill launcher
+        working-directory: ${{ github.workspace }}
+        run: |
+          python skills/pet-image-skill/scripts/generate.py --help
+          python skills/pet-image-skill/scripts/generate.py --dry-run -p "a Shiba Inu avatar" --preset avatar --breed "Shiba Inu"
+
+      - name: Package dry run
+        working-directory: ${{ github.workspace }}
+        run: npm pack --dry-run

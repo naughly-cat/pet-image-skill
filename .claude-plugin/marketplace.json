@@ -1,0 +1,11 @@
+{
+  "name": "pet-image-marketplace",
+  "owner": { "name": "codergl" },
+  "plugins": [
+    {
+      "name": "pet-image-skill",
+      "source": "./skills/pet-image-skill",
+      "description": "Pet-vertical GPT Image 2 prompt gallery + runbook."
+    }
+  ]
+}
