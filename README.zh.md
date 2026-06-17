@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square)](pyproject.toml)
 [![提示词](https://img.shields.io/badge/提示词-30-ff6b6b?style=flat-square)](#内容结构)
 [![示例图](https://img.shields.io/badge/示例图-30-6bcb77?style=flat-square)](#完整图库)
-[![CI](https://github.com/codergl/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/codergl/pet-image-skill/actions)
+[![CI](https://github.com/naughly-cat/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/naughly-cat/pet-image-skill/actions)
 
 <p>
   <a href="#快速上手"><strong>快速上手</strong></a> ·
@@ -147,7 +147,7 @@ pet-image --help
 仓库发布后也可以：
 
 ```bash
-uvx --from git+https://github.com/codergl/pet-image-skill pet-image -p "a Corgi sticker" --preset sticker
+uvx --from git+https://github.com/naughly-cat/pet-image-skill pet-image -p "a Corgi sticker" --preset sticker
 ```
 
 ### 作为 Agent Skill
@@ -241,4 +241,4 @@ npm run examples:list-missing
 
 ## 许可
 
-[Apache-2.0](LICENSE) © codergl
+[Apache-2.0](LICENSE) © naughly-cat

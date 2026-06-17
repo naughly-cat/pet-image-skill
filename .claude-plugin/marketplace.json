@@ -1,6 +1,6 @@
 {
   "name": "pet-image-marketplace",
-  "owner": { "name": "codergl" },
+  "owner": { "name": "naughly-cat" },
   "plugins": [
     {
       "name": "pet-image-skill",

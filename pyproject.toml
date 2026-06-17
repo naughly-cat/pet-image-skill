@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 authors = [
-  { name = "codergl" },
+  { name = "naughly-cat" },
 ]
 keywords = [
   "pet-image",
@@ -34,9 +34,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/codergl/pet-image-skill"
-Repository = "https://github.com/codergl/pet-image-skill"
-Issues = "https://github.com/codergl/pet-image-skill/issues"
+Homepage = "https://github.com/naughly-cat/pet-image-skill"
+Repository = "https://github.com/naughly-cat/pet-image-skill"
+Issues = "https://github.com/naughly-cat/pet-image-skill/issues"
 
 [project.scripts]
 pet-image = "pet_image_cli.cli:main"

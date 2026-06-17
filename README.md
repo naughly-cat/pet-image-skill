@@ -12,7 +12,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square)](pyproject.toml)
 [![Prompts](https://img.shields.io/badge/Prompts-30-ff6b6b?style=flat-square)](#whats-inside)
 [![Examples](https://img.shields.io/badge/Examples-30-6bcb77?style=flat-square)](#full-gallery)
-[![CI](https://github.com/codergl/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/codergl/pet-image-skill/actions)
+[![CI](https://github.com/naughly-cat/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/naughly-cat/pet-image-skill/actions)
 
 <p>
   <a href="#quick-start"><strong>Quick Start</strong></a> ·
@@ -147,7 +147,7 @@ pet-image --help
 Or, after publishing the repo:
 
 ```bash
-uvx --from git+https://github.com/codergl/pet-image-skill pet-image -p "a Corgi sticker" --preset sticker
+uvx --from git+https://github.com/naughly-cat/pet-image-skill pet-image -p "a Corgi sticker" --preset sticker
 ```
 
 ### As an Agent Skill
@@ -243,4 +243,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) / [中文贡献指南](CONTRIBUTING.zh.md
 
 ## License
 
-[Apache-2.0](LICENSE) © codergl
+[Apache-2.0](LICENSE) © naughly-cat

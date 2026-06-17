@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 
-REPO_URL = "git+https://github.com/codergl/pet-image-skill"
+REPO_URL = "git+https://github.com/naughly-cat/pet-image-skill"
 
 
 def import_cli_main():

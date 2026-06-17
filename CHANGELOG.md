@@ -47,8 +47,8 @@ Prompt content additions/changes = MINOR; breaking schema changes = MAJOR.
   `scripts/validate-prompts.js` 新增 `style` 非空校验。
 
 ### Fixed
-- Replaced stale upstream `wuyoscar/GPT-Image2-Skill` repository links in public metadata with the project-owned `codergl/pet-image-skill` URL.
-  将公开元数据里遗留的上游 `wuyoscar/GPT-Image2-Skill` 链接替换为项目自己的 `codergl/pet-image-skill` 地址。
+- Replaced stale upstream `wuyoscar/GPT-Image2-Skill` repository links in public metadata with the project-owned `naughly-cat/pet-image-skill` URL.
+  将公开元数据里遗留的上游 `wuyoscar/GPT-Image2-Skill` 链接替换为项目自己的 `naughly-cat/pet-image-skill` 地址。
 - Filled missing `style` fields for No.8 Shiba Inu, No.10 Husky, and No.20 Eagle Owl.
   补齐 No.8 柴犬、No.10 哈士奇、No.20 雕鸮的 `style` 字段。
 
