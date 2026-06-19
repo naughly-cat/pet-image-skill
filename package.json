@@ -6,9 +6,6 @@
   "files": [
     ".claude-plugin/",
     "skills/",
-    "src/",
-    "tests/",
-    "docs/",
     "AGENTS.md",
     "CHANGELOG.md",
     "CODE_OF_CONDUCT.md",
@@ -19,7 +16,6 @@
     "README.zh.md",
     "SECURITY.md",
     "manifest.json",
-    "pyproject.toml",
     "!**/__pycache__/**",
     "!**/*.pyc",
     "!**/*.pyo"
