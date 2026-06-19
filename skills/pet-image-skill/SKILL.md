@@ -73,6 +73,8 @@ pet-image -p "turn this pet into a cute die-cut sticker" -i my-pet.png --preset 
 pet-image -p "replace the background with a warm garden" -i my-pet.png -m background-mask.png --preset portrait
 ```
 
+> The CLI takes a single pre-assembled prompt via `-p`. It does **not** parse the structured JSON templates — assemble the `craft.md` fields into one prompt string yourself, then pass it to `-p`. The CLI only layers on the `--preset` boilerplate, the `--breed`/`--pet-name` identity clauses, reference-image handling, and the anatomy guard.
+
 ## Size and quality policy
 
 | Use | Default size | Quality |
