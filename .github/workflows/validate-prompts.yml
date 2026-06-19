@@ -42,6 +42,11 @@ jobs:
         run: |
           node skills/pet-image-skill/scripts/validate-prompts.js --dir
 
+      - name: Validate bundled example images
+        working-directory: ${{ github.workspace }}
+        run: |
+          node skills/pet-image-skill/scripts/validate-examples.js
+
       - name: Run Python CLI tests
         working-directory: ${{ github.workspace }}
         run: |
