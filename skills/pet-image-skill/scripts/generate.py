@@ -12,14 +12,38 @@ from pathlib import Path
 REPO_URL = "git+https://github.com/naughly-cat/pet-image-skill"
 
 
+def find_local_src(script_path: Path) -> Path | None:
+    """Walk upward from ``script_path`` to locate a bundled ``src/pet_image_cli``.
+
+    Returns the ``src`` directory if found, else ``None``. Unlike a fixed
+    ``parents[3]`` index, this resolves correctly for vendored, monorepo, and
+    org-namespaced skill layouts, not only the canonical
+    ``<repo>/skills/pet-image-skill/scripts/`` depth.
+    """
+    for parent in script_path.parents:
+        candidate = parent / "src" / "pet_image_cli" / "cli.py"
+        if candidate.is_file():
+            return parent / "src"
+    return None
+
+
+def build_delegate_command(base: list[str], user_args: list[str]) -> list[str]:
+    """Launcher command plus forwarded user args, with a ``--`` separator.
+
+    ``uv``/``uvx`` (clap-based) scan the whole arg list for their own flags, so a
+    user arg beginning with ``-`` could otherwise be swallowed by the launcher
+    instead of reaching ``pet-image``. The ``--`` forces everything after it to be
+    forwarded verbatim to the entrypoint.
+    """
+    return [*base, "--", *user_args]
+
+
 def import_cli_main():
     script_path = Path(__file__).resolve()
 
-    # Full repo layout: <repo>/skills/pet-image-skill/scripts/generate.py
-    if len(script_path.parents) > 3:
-        repo_src = script_path.parents[3] / "src"
-        if (repo_src / "pet_image_cli" / "cli.py").is_file():
-            sys.path.insert(0, str(repo_src))
+    local_src = find_local_src(script_path)
+    if local_src is not None:
+        sys.path.insert(0, str(local_src))
 
     try:
         from pet_image_cli.cli import main  # type: ignore
@@ -29,7 +53,7 @@ def import_cli_main():
 
 
 def delegate(command: list[str]) -> int:
-    completed = subprocess.run(command + sys.argv[1:], check=False)
+    completed = subprocess.run(build_delegate_command(command, sys.argv[1:]), check=False)
     return completed.returncode
 
 

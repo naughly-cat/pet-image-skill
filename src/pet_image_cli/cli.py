@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -140,6 +141,15 @@ def validate_args(args: argparse.Namespace) -> int:
     if args.n < 1:
         print("error: --n must be at least 1", file=sys.stderr)
         return 2
+    resolved_size = resolve_size(args.size, args.preset)
+    size_match = re.fullmatch(r"(\d+)x(\d+)", resolved_size)
+    if not size_match or int(size_match.group(1)) < 1 or int(size_match.group(2)) < 1:
+        print(
+            f"error: invalid --size {args.size!r}: expected a shortcut "
+            "(square/portrait/landscape/tall/wide/1k/2k/4k) or a WxH literal like 1024x1024",
+            file=sys.stderr,
+        )
+        return 2
     return 0
 
 
@@ -245,6 +255,53 @@ def call_api(args: argparse.Namespace, request: dict[str, Any]) -> Any:
             mask_handle.close()
 
 
+def unique_path(path: Path) -> Path:
+    """Return ``path`` or ``path-1``/``path-2``/… if it already exists.
+
+    Two rapid re-renders or a batch collision must never silently destroy a
+    previous result, so every write resolves to a non-existing filename.
+    """
+    if not path.exists():
+        return path
+    stem, suffix = path.stem, path.suffix
+    counter = 1
+    while True:
+        candidate = path.with_name(f"{stem}-{counter}{suffix}")
+        if not candidate.exists():
+            return candidate
+        counter += 1
+
+
+MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024
+
+
+def download_image(url: str, max_bytes: int = MAX_DOWNLOAD_BYTES) -> bytes:
+    """Download an API-returned image URL safely.
+
+    The URL originates from the response body, so a malicious or misconfigured
+    OpenAI-compatible endpoint could point at ``file://`` (local file read) or an
+    internal host (SSRF). Require https and stream with a hard byte cap rather
+    than an unbounded in-memory ``read()``.
+    """
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.lower() != "https":
+        raise ValueError(
+            f"refusing non-https image URL scheme {parsed.scheme or '(none)'}: {url}"
+        )
+    chunks: list[bytes] = []
+    total = 0
+    with urllib.request.urlopen(url, timeout=300) as response:  # nosec B310 - https-validated
+        while True:
+            chunk = response.read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                raise ValueError(f"image URL exceeded {max_bytes} byte cap")
+            chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def write_outputs(data: list[Any], out_path: Path, n: int) -> list[Path]:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -254,13 +311,19 @@ def write_outputs(data: list[Any], out_path: Path, n: int) -> list[Path]:
         if b64:
             raw = base64.b64decode(b64)
         elif url:
-            with urllib.request.urlopen(url, timeout=300) as response:  # nosec B310 - OpenAI response URL
-                raw = response.read()
+            raw = download_image(url)
         else:
             print(f"error: response item {idx} has neither b64_json nor url", file=sys.stderr)
             sys.exit(1)
 
-        target = out_path if n == 1 else out_path.with_name(f"{out_path.stem}_{idx}{out_path.suffix}")
+        if n == 1:
+            target = out_path
+        else:
+            # First image lands at the bare -f path; later images get a suffix.
+            suffix = "" if idx == 0 else f"_{idx}"
+            target = out_path.with_name(f"{out_path.stem}{suffix}{out_path.suffix}")
+        # Never silently clobber a previous render.
+        target = unique_path(target)
         target.write_bytes(raw)
         written.append(target)
     return written
@@ -279,9 +342,19 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         response = call_api(args, request)
-        written = write_outputs(response.data, Path(request["output"]), args.n)
     except Exception as exc:  # API SDK exceptions vary across versions.
         print(f"error: image request failed: {exc}", file=sys.stderr)
+        return 1
+
+    data = getattr(response, "data", None) or []
+    if not data:
+        print("error: API returned no images", file=sys.stderr)
+        return 1
+
+    try:
+        written = write_outputs(data, Path(request["output"]), args.n)
+    except Exception as exc:
+        print(f"error: failed to write output: {exc}", file=sys.stderr)
         return 1
 
     for path in written:
