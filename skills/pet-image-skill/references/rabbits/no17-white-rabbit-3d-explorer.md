@@ -18,6 +18,10 @@
 {
   "subject": "A 3D cartoon white rabbit",
   "markers": [
+    "pure-white plush fur",
+    "long upright ears",
+    "pink eyes",
+    "round alert face",
     "wearing a small backpack",
     "explorer hat"
   ],

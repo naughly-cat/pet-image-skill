@@ -23,6 +23,7 @@ Signature markers for accurate description. Use these in prompts; verify against
 - **Netherland Dwarf**: tiny, very short erect ears, round head, compact.
 - **Lionhead**: wool "mane" around head, small, fluffy.
 - **Grey rabbit (generic)**: grey-brown agouti coat, long upright ears, alert posture.
+- **White rabbit (generic)**: pure-white dense coat, long upright ears, pink eyes, alert posture.
 
 ## Birds
 - **Blue-and-gold Macaw**: vivid blue back/wings, golden-yellow chest, white face with black feather lines, large black beak.
