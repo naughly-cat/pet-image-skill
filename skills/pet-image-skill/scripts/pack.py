@@ -124,6 +124,54 @@ def expression_prompt(expr: Expression, breed: str | None = None) -> str:
     return " ".join(parts)
 
 
+@dataclass(frozen=True)
+class AnchorResult:
+    path: Path
+    generated: bool
+
+
+def character_sheet_prompt(breed: str | None, markers: str | None) -> str:
+    subject = f"a {breed}" if breed else "a pet"
+    marker_clause = f" Signature features: {markers}." if markers else ""
+    return (
+        f"Neutral character sheet (定妆照) of {subject}, front-facing, head and shoulders "
+        f"centered, calm neutral expression, clean plain white background, even soft studio "
+        f"lighting.{marker_clause} This image is an identity reference, so capture the pet's "
+        "exact markings, coat colors, eye color, ear shape, and proportions clearly. "
+        "Anatomically correct."
+    )
+
+
+def _ns(**overrides: Any) -> argparse.Namespace:
+    """Minimal argparse.Namespace for pet_cli.call_api (reads a fixed attribute set)."""
+    base: dict[str, Any] = dict(
+        model=pet_cli.DEFAULT_MODEL, quality="high", n=1, background=None,
+        moderation="low", output_format="png", output_compression=None,
+        user=None, image=[], mask=None,
+    )
+    base.update(overrides)
+    return argparse.Namespace(**base)
+
+
+def resolve_anchor(args: argparse.Namespace, out_dir: Path) -> AnchorResult:
+    if args.image:
+        if not args.image.is_file():
+            raise FileNotFoundError(f"anchor image not found: {args.image}")
+        return AnchorResult(args.image.resolve(), generated=False)
+
+    size = pet_cli.resolve_size("square", None)
+    request = {
+        "endpoint": "generations",
+        "prompt": character_sheet_prompt(args.breed, args.markers),
+        "size": size,
+    }
+    api_args = _ns(quality=args.quality, output_format=args.output_format, moderation="low")
+    out_path = out_dir / "character-sheet.png"
+    response = pet_cli.call_api(api_args, request)
+    written = pet_cli.write_outputs(response.data, out_path, 1)
+    return AnchorResult(written[0], generated=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_pack_args(argv)
     raise NotImplementedError  # wired in Task 6

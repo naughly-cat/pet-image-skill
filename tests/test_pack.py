@@ -59,5 +59,38 @@ class ExpressionPromptTests(unittest.TestCase):
         self.assertNotIn("Chinese caption", prompt)
 
 
+class ResolveAnchorTests(unittest.TestCase):
+    def test_uses_reference_image_without_api(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = Path(tmp) / "pet.png"
+            ref.write_bytes(b"x")
+            ns = pack.parse_pack_args(["-i", str(ref)])
+            with mock.patch.object(pack.pet_cli, "call_api") as m:
+                anchor = pack.resolve_anchor(ns, Path(tmp) / "out")
+                m.assert_not_called()
+            self.assertEqual(anchor.path, ref.resolve())
+            self.assertFalse(anchor.generated)
+
+    def test_generates_character_sheet_when_no_photo(self):
+        def fake_call_api(args, request):
+            return types.SimpleNamespace(
+                data=[types.SimpleNamespace(b64_json=base64.b64encode(b"sheet").decode(), url=None)]
+            )
+
+        def fake_write_outputs(data, out_path, n):
+            Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+            Path(out_path).write_bytes(b"sheet")
+            return [Path(out_path)]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ns = pack.parse_pack_args(["--breed", "Shiba Inu", "--markers", "red coat, white bib"])
+            with mock.patch.object(pack.pet_cli, "call_api", fake_call_api), \
+                 mock.patch.object(pack.pet_cli, "write_outputs", fake_write_outputs):
+                anchor = pack.resolve_anchor(ns, Path(tmp) / "out")
+            self.assertTrue(anchor.generated)
+            self.assertTrue(anchor.path.exists())
+            self.assertEqual(anchor.path.read_bytes(), b"sheet")
+
+
 if __name__ == "__main__":
     unittest.main()
