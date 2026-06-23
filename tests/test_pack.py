@@ -92,5 +92,33 @@ class ResolveAnchorTests(unittest.TestCase):
             self.assertEqual(anchor.path.read_bytes(), b"sheet")
 
 
+class ComposeSheetTests(unittest.TestCase):
+    def test_makes_grid_from_tiles(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            tiles = []
+            for i in range(4):
+                p = Path(tmp) / f"t{i}.png"
+                Image.new("RGB", (50, 50), (i * 60, 0, 0)).save(p)
+                tiles.append(p)
+            out = Path(tmp) / "sheet.png"
+            result = pack.compose_sheet(tiles, out, tile=50, gap=4)
+            self.assertTrue(result.exists())
+            w, h = Image.open(result).size
+            self.assertGreater(w, 50)
+            self.assertGreater(h, 50)
+
+    def test_raises_without_pillow(self):
+        try:
+            import PIL  # noqa: F401
+            self.skipTest("Pillow is installed; cannot exercise the missing-path")
+        except ImportError:
+            with self.assertRaises(RuntimeError):
+                pack.compose_sheet([Path("x.png")], Path("out.png"))
+
+
 if __name__ == "__main__":
     unittest.main()

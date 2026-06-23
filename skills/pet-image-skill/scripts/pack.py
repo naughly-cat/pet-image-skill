@@ -172,6 +172,34 @@ def resolve_anchor(args: argparse.Namespace, out_dir: Path) -> AnchorResult:
     return AnchorResult(written[0], generated=True)
 
 
+def compose_sheet(
+    images: list[Path],
+    out: Path,
+    cols: int | None = None,
+    tile: int = 512,
+    gap: int = 8,
+) -> Path:
+    """Grid-composite the generated tiles into one contact sheet (no text labels)."""
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise RuntimeError("Pillow is required for the contact sheet: pip install pillow") from exc
+    if not images:
+        raise ValueError("no images to compose")
+    n = len(images)
+    cols = cols or max(1, math.ceil(math.sqrt(n)))
+    rows = math.ceil(n / cols)
+    cell = tile + gap
+    canvas = Image.new("RGB", (cols * cell + gap, rows * cell + gap), "white")
+    for idx, img_path in enumerate(images):
+        r, c = divmod(idx, cols)
+        im = Image.open(img_path).convert("RGB").resize((tile, tile))
+        canvas.paste(im, (gap + c * cell, gap + r * cell))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_pack_args(argv)
     raise NotImplementedError  # wired in Task 6
