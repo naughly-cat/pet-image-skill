@@ -1,0 +1,45 @@
+import base64
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "skills" / "pet-image-skill" / "scripts"))
+
+import pack  # noqa: E402
+
+
+class PackParsingTests(unittest.TestCase):
+    def test_default_expressions_are_six_known_set(self):
+        self.assertEqual(
+            [e.name for e in pack.DEFAULT_EXPRESSIONS],
+            ["开心", "生气", "委屈", "困", "震惊", "调皮"],
+        )
+
+    def test_parse_pack_args_defaults(self):
+        ns = pack.parse_pack_args([])
+        self.assertEqual(len(ns.expressions), 6)
+        self.assertEqual(ns.expressions[0].name, "开心")
+        self.assertEqual(ns.size, "square")
+        self.assertEqual(ns.quality, "high")
+        self.assertEqual(ns.output_format, "png")
+        self.assertTrue(ns.sheet)
+        self.assertIsNone(ns.out_dir)
+        self.assertIsNone(ns.image)
+
+    def test_parse_custom_expressions_known_and_unknown(self):
+        ns = pack.parse_pack_args(["--expressions", "开心, 摸鱼 , 委屈"])
+        self.assertEqual([e.name for e in ns.expressions], ["开心", "摸鱼", "委屈"])
+        # known name keeps the full recipe face
+        self.assertEqual(ns.expressions[0].face, pack.DEFAULT_EXPRESSIONS[0].face)
+        # unknown name gets a generic English face that references the name
+        self.assertIn("摸鱼", ns.expressions[1].face)
+
+
+if __name__ == "__main__":
+    unittest.main()

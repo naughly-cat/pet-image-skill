@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Emoji-pack (表情包) generator for pet-image-skill.
+
+Produces N expressions of one consistent pet character as individual square
+images plus an optional contact sheet. Identity consistency comes from a
+single anchor image referenced by every expression edit. Reuses
+pet_image_cli.cli for the actual API/IO; this module only orchestrates.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import sys
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+
+def _add_local_src_to_path() -> None:
+    """Locate pet_image_cli whether run from a repo checkout or a copied skill.
+
+    Parity with scripts/generate.py: walk upward for src/pet_image_cli/cli.py.
+    """
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "src" / "pet_image_cli" / "cli.py").is_file():
+            sys.path.insert(0, str(parent / "src"))
+            return
+
+
+_add_local_src_to_path()
+
+from pet_image_cli import cli as pet_cli  # noqa: E402
+
+
+@dataclass(frozen=True)
+class Expression:
+    name: str        # Chinese label, e.g. "开心"
+    emotion: str     # English emotion, e.g. "happy"
+    face: str        # English prompt fragment for face/body
+    text: str = ""   # optional short Chinese caption baked into the image
+
+
+DEFAULT_EXPRESSIONS: list[Expression] = [
+    Expression("开心", "happy", "beaming open-mouth smile, happy squinted eyes, joyful bounce"),
+    Expression("生气", "angry", "furrowed brow, puffed cheeks, tiny angry puff, arms-crossed pout", "哼!"),
+    Expression("委屈", "wronged", "big teary puppy eyes, pouty lip, head tilted down, slightly watery eyes", "呜呜"),
+    Expression("困", "sleepy", 'half-closed droopy eyes, a small "Z" floating nearby, slumped and nodding off', "困…"),
+    Expression("震惊", "shocked", "wide round eyes, tiny open mouth, startled frozen pose", "?!"),
+    Expression("调皮", "smug", "one-eyed wink, playful smirk, cheeky mischievous pose", "嘿嘿"),
+]
+
+_BY_NAME = {e.name: e for e in DEFAULT_EXPRESSIONS}
+
+
+def parse_expression_names(text: str | None) -> list[str]:
+    if not text:
+        return [e.name for e in DEFAULT_EXPRESSIONS]
+    return [n.strip() for n in text.split(",") if n.strip()]
+
+
+def resolve_expressions(names: list[str]) -> list[Expression]:
+    out: list[Expression] = []
+    for n in names:
+        if n in _BY_NAME:
+            out.append(_BY_NAME[n])
+        else:
+            out.append(Expression(n, n, f"a clear {n} expression, expressive face and body language"))
+    return out
+
+
+def parse_pack_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="pet-image-pack",
+        description="Generate a 表情包 (emoji pack) of one consistent pet character.",
+    )
+    parser.add_argument("-i", "--image", type=Path, help="Reference pet photo to use as the identity anchor.")
+    parser.add_argument("--breed", help="Breed/species marker (used when generating a character sheet, or to reinforce identity).")
+    parser.add_argument("--markers", help="Comma-separated signature features (used when generating a character sheet).")
+    parser.add_argument("--expressions", help="Comma-separated expression names (default: 开心,生气,委屈,困,震惊,调皮).")
+    parser.add_argument("-o", "--out-dir", type=Path, help="Output directory (default: ./pet-image-output/emoji-pack-<ts>/).")
+    parser.add_argument("--size", default="square", help="Size shortcut or WxH literal (default: square).")
+    parser.add_argument("--quality", default="high", choices=["auto", "low", "medium", "high"])
+    parser.add_argument("--format", dest="output_format", default="png", choices=["png", "jpeg", "webp"])
+    parser.add_argument(
+        "--sheet",
+        dest="sheet",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Composite a contact sheet (default on; use --no-sheet to skip).",
+    )
+    parser.add_argument("--dry-run", action="store_true", help="Print the plan without calling the API.")
+    args = parser.parse_args(argv)
+    args.expressions = resolve_expressions(parse_expression_names(args.expressions))
+    return args
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_pack_args(argv)
+    raise NotImplementedError  # wired in Task 6
+
+
+if __name__ == "__main__":
+    sys.exit(main())
