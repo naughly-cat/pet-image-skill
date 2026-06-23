@@ -96,6 +96,34 @@ def parse_pack_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
+IDENTITY_CLAUSE = (
+    "Use the reference image as the identity anchor; preserve the pet's markings, "
+    "face shape, coat colors, ear shape, eye color, body proportions, and recognizable "
+    "look while changing only the emotion."
+)
+STYLE_CLAUSE = (
+    "cute chibi sticker style, big expressive head, simple flat background, bold clean "
+    "outlines, centered square composition."
+)
+ANATOMY_GUARD = (
+    "correct number of limbs and paws, no extra or fused digits, no warped facial "
+    "features, clean readable silhouette."
+)
+TEXT_GUIDE = "short Chinese caption, large bold clear characters, high contrast, fully legible"
+
+
+def expression_prompt(expr: Expression, breed: str | None = None) -> str:
+    parts: list[str] = [f"The pet shows a {expr.emotion} ({expr.name}) mood: {expr.face}."]
+    if breed:
+        parts.append(f"The pet is a {breed}; keep its breed-accurate features.")
+    parts.append(IDENTITY_CLAUSE)
+    parts.append(STYLE_CLAUSE)
+    if expr.text:
+        parts.append(f'Include the Chinese text "{expr.text}" as a {TEXT_GUIDE}.')
+    parts.append(ANATOMY_GUARD)
+    return " ".join(parts)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_pack_args(argv)
     raise NotImplementedError  # wired in Task 6

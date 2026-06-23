@@ -41,5 +41,23 @@ class PackParsingTests(unittest.TestCase):
         self.assertIn("摸鱼", ns.expressions[1].face)
 
 
+class ExpressionPromptTests(unittest.TestCase):
+    def test_includes_identity_expression_breed_text_and_guard(self):
+        expr = pack.DEFAULT_EXPRESSIONS[1]  # 生气, text "哼!"
+        prompt = pack.expression_prompt(expr, breed="Shiba Inu")
+        self.assertIn("Shiba Inu", prompt)        # breed
+        self.assertIn("angry", prompt)             # emotion
+        self.assertIn("furrowed brow", prompt)     # face fragment
+        self.assertIn("identity", prompt.lower())  # identity-preservation clause
+        self.assertIn("哼!", prompt)               # baked caption
+        self.assertIn("legible", prompt.lower())   # text guidance
+        self.assertIn("limb", prompt.lower())      # anatomy guard
+
+    def test_no_text_omits_caption_guidance(self):
+        expr = pack.DEFAULT_EXPRESSIONS[0]  # 开心, no text
+        prompt = pack.expression_prompt(expr)
+        self.assertNotIn("Chinese caption", prompt)
+
+
 if __name__ == "__main__":
     unittest.main()
