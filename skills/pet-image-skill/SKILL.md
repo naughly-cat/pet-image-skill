@@ -9,7 +9,7 @@ Pet-vertical GPT Image 2 prompt gallery + runnable image CLI. Gallery-first: sea
 
 ## Operating loop
 
-1. **Classify request**: `generate`, `reference edit`, `inpaint`, or `multi-reference`; identify species, breed, preset (`avatar`, `sticker`, `wallpaper`, `memorial`, `card`, `social`, `portrait`), composition, size, quality, and reference images.
+1. **Classify request**: `generate`, `reference edit`, `inpaint`, `multi-reference`, or `emoji-pack`; identify species, breed, preset (`avatar`, `sticker`, `wallpaper`, `memorial`, `card`, `social`, `portrait`), composition, size, quality, and reference images.
 2. **Search the pet gallery first**: open `references/gallery.md`, locate the matching species directory, then load the ONE closest `references/<species>/no<NN>-<slug>.md` template (2-3 only for hybrids).
 3. **Refine with craft**: load `references/craft.md` and check breed markers against `references/pet-breeds.md`. Load `references/workflows.md` for pet-photo transformations, reference edits, inpainting, memorial art, stickers, or wallpapers.
 4. **Confer when useful**: for costly, ambiguous, or sentimental work, ask at most one concise question about breed, mood, text, or output use. Skip discussion for precise "generate now" requests.
@@ -95,5 +95,6 @@ Use `--dry-run` before expensive or uncertain calls.
 - `references/craft.md`: breed accuracy, anatomy, lens/light, and JSON output contract.
 - `references/pet-breeds.md`: breed marker verification.
 - `references/workflows.md`: reference photo editing, avatars, stickers, wallpapers, memorial art, cards, and inpainting.
+- `references/emoji-pack.md`: chat-sticker packs (one character × N expressions); load for 表情包 requests and run `scripts/pack.py`.
 
 Load the smallest useful slice; never load every species file by default.
