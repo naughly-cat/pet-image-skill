@@ -40,6 +40,7 @@ Issues = "https://github.com/naughly-cat/pet-image-skill/issues"
 
 [project.scripts]
 pet-image = "pet_image_cli.cli:main"
+pet-image-pack = "pet_image_cli.pack:main"
 
 [build-system]
 requires = ["setuptools>=61"]
