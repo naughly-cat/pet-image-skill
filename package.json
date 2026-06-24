@@ -30,6 +30,7 @@
     "test": "python3 -m unittest discover -s tests -v",
     "cli:dry-run": "python3 skills/pet-image-skill/scripts/generate.py --dry-run -p \"a Shiba Inu avatar\" --preset avatar --breed \"Shiba Inu\"",
     "launcher:help": "python3 skills/pet-image-skill/scripts/generate.py --help",
+    "pack:dry-run": "python3 skills/pet-image-skill/scripts/pack.py --dry-run --breed \"Shiba Inu\" --expressions \"开心,生气\"",
     "pack:dry-run": "npm pack --dry-run"
   },
   "keywords": [
