@@ -356,7 +356,8 @@ def download_image(url: str, max_bytes: int = MAX_DOWNLOAD_BYTES) -> bytes:
         )
     chunks: list[bytes] = []
     total = 0
-    with urllib.request.urlopen(url, timeout=300) as response:  # nosec B310 - https-validated
+    # The URL scheme is restricted to HTTPS above.
+    with urllib.request.urlopen(url, timeout=300) as response:  # nosec B310
         while True:
             chunk = response.read(65536)
             if not chunk:

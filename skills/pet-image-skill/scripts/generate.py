@@ -4,7 +4,8 @@
 from __future__ import annotations
 
 import shutil
-import subprocess
+# Delegation uses a discovered executable and an argv list, never a shell.
+import subprocess  # nosec B404
 import sys
 from pathlib import Path
 
@@ -53,7 +54,9 @@ def import_cli_main():
 
 
 def delegate(command: list[str]) -> int:
-    completed = subprocess.run(build_delegate_command(command, sys.argv[1:]), check=False)
+    completed = subprocess.run(  # nosec B603
+        build_delegate_command(command, sys.argv[1:]), check=False
+    )
     return completed.returncode
 
 

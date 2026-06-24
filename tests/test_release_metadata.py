@@ -1,5 +1,4 @@
 import json
-import sys
 import tomllib
 import unittest
 from pathlib import Path

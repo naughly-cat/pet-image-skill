@@ -4,7 +4,8 @@
 from __future__ import annotations
 
 import shutil
-import subprocess
+# Delegation uses a discovered executable and an argv list, never a shell.
+import subprocess  # nosec B404
 import sys
 from pathlib import Path
 from typing import Callable
@@ -44,7 +45,7 @@ def import_pack_main() -> Callable[[list[str] | None], int] | None:
 def delegate(
     command: list[str], user_args: list[str], *, separator: bool
 ) -> int:
-    completed = subprocess.run(
+    completed = subprocess.run(  # nosec B603
         build_delegate_command(command, user_args, separator=separator),
         check=False,
     )
