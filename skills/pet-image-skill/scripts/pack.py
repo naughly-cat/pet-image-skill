@@ -200,6 +200,77 @@ def compose_sheet(
     return out
 
 
+@dataclass
+class PackResult:
+    out_dir: Path
+    anchor: Path | None = None
+    anchor_generated: bool = False
+    written: list[Path] = field(default_factory=list)
+    failed: list[str] = field(default_factory=list)
+    sheet: Path | None = None
+
+
+def _default_out_dir() -> Path:
+    stamp = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
+    return Path.cwd() / "pet-image-output" / f"emoji-pack-{stamp}"
+
+
+def generate_pack(args: argparse.Namespace) -> PackResult:
+    out_dir = (args.out_dir or _default_out_dir()).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    size = pet_cli.resolve_size(args.size, None)
+
+    if args.dry_run:
+        return _dry_run_plan(args, out_dir, size)
+
+    anchor = resolve_anchor(args, out_dir)
+    result = PackResult(out_dir=out_dir, anchor=anchor.path, anchor_generated=anchor.generated)
+
+    for idx, expr in enumerate(args.expressions, start=1):
+        target = pet_cli.unique_path(out_dir / f"pack-{idx:02d}-{expr.name}.{args.output_format}")
+        request = {
+            "endpoint": "edits",
+            "prompt": expression_prompt(expr, breed=args.breed),
+            "size": size,
+        }
+        api_args = _ns(
+            quality=args.quality,
+            output_format=args.output_format,
+            image=[anchor.path],
+            mask=None,
+        )
+        try:
+            response = pet_cli.call_api(api_args, request)
+            data = getattr(response, "data", None) or []
+            if not data:
+                raise RuntimeError("API returned no images")
+            result.written.extend(pet_cli.write_outputs(data, target, 1))
+        except Exception as exc:  # one bad expression must not kill the pack
+            result.failed.append(f"{expr.name}: {exc}")
+
+    if args.sheet and result.written:
+        try:
+            result.sheet = compose_sheet(result.written, out_dir / "pack-contact-sheet.png")
+        except Exception as exc:
+            print(f"warning: contact sheet skipped: {exc}", file=sys.stderr)
+
+    return result
+
+
+def _dry_run_plan(args: argparse.Namespace, out_dir: Path, size: str) -> PackResult:
+    if args.image:
+        anchor_desc, generated = args.image, False
+    else:
+        anchor_desc, generated = Path(out_dir / "character-sheet.png"), True
+    print(f"dry-run · out_dir={out_dir} size={size} quality={args.quality} sheet={args.sheet}")
+    print(f"anchor: {anchor_desc} ({'generated' if generated else 'from reference'})")
+    for idx, expr in enumerate(args.expressions, start=1):
+        suffix = f" text={expr.text!r}" if expr.text else ""
+        print(f"  [{idx}] {expr.name} ({expr.emotion}){suffix}")
+        print(f"      prompt: {expression_prompt(expr, breed=args.breed)}")
+    return PackResult(out_dir=out_dir, anchor=Path(str(anchor_desc)), anchor_generated=generated)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_pack_args(argv)
     raise NotImplementedError  # wired in Task 6

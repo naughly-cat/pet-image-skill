@@ -120,5 +120,61 @@ class ComposeSheetTests(unittest.TestCase):
                 pack.compose_sheet([Path("x.png")], Path("out.png"))
 
 
+class GeneratePackTests(unittest.TestCase):
+    def _fakes(self, fail_on_emotion=None):
+        calls = []
+
+        def fake_call_api(args, request):
+            calls.append(request["prompt"])
+            if fail_on_emotion and fail_on_emotion in request["prompt"]:
+                raise RuntimeError("boom")
+            return types.SimpleNamespace(
+                data=[types.SimpleNamespace(b64_json=base64.b64encode(b"img").decode(), url=None)]
+            )
+
+        def fake_write_outputs(data, out_path, n):
+            Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+            Path(out_path).write_bytes(b"img")
+            return [Path(out_path)]
+
+        return fake_call_api, fake_write_outputs, calls
+
+    def test_writes_each_expression_and_isolates_failure(self):
+        fake_call, fake_write, calls = self._fakes(fail_on_emotion="angry")
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = Path(tmp) / "pet.png"
+            ref.write_bytes(b"x")
+            out = Path(tmp) / "pack"
+            ns = pack.parse_pack_args([
+                "-i", str(ref), "-o", str(out), "--no-sheet",
+                "--expressions", "开心,生气,委屈",
+            ])
+            with mock.patch.object(pack.pet_cli, "call_api", fake_call), \
+                 mock.patch.object(pack.pet_cli, "write_outputs", fake_write):
+                result = pack.generate_pack(ns)
+            self.assertEqual(len(calls), 3)
+            self.assertEqual(len(result.written), 2)   # 开心, 委屈
+            self.assertEqual(len(result.failed), 1)    # 生气
+            self.assertIn("生气", result.failed[0])
+            self.assertFalse(result.anchor_generated)
+
+    def test_composes_sheet_when_requested(self):
+        fake_call, fake_write, _ = self._fakes()
+        try:
+            from PIL import Image  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = Path(tmp) / "pet.png"
+            ref.write_bytes(b"x")
+            out = Path(tmp) / "pack"
+            ns = pack.parse_pack_args(["-i", str(ref), "-o", str(out), "--expressions", "开心,委屈"])
+            with mock.patch.object(pack.pet_cli, "call_api", fake_call), \
+                 mock.patch.object(pack.pet_cli, "write_outputs", fake_write):
+                result = pack.generate_pack(ns)
+            self.assertIsNotNone(result.sheet)
+            self.assertTrue(result.sheet.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
