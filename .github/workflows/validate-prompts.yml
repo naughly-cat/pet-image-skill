@@ -37,6 +37,10 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install Python package and runtime dependencies
+        working-directory: ${{ github.workspace }}
+        run: python -m pip install -e .
+
       - name: Validate pet prompts (JSON schema)
         working-directory: ${{ github.workspace }}
         run: |
@@ -50,14 +54,56 @@ jobs:
       - name: Run Python CLI tests
         working-directory: ${{ github.workspace }}
         run: |
-          python -m unittest discover -s tests -v
+          PYTHONWARNINGS=error::ResourceWarning python -m unittest discover -s tests -v
 
       - name: Smoke test skill launcher
         working-directory: ${{ github.workspace }}
         run: |
           python skills/pet-image-skill/scripts/generate.py --help
           python skills/pet-image-skill/scripts/generate.py --dry-run -p "a Shiba Inu avatar" --preset avatar --breed "Shiba Inu"
+          python skills/pet-image-skill/scripts/pack.py --help
+          python skills/pet-image-skill/scripts/pack.py --dry-run --breed "Shiba Inu" --expressions "开心,生气"
+          pet-image-pack --help
 
       - name: Package dry run
         working-directory: ${{ github.workspace }}
-        run: npm pack --dry-run
+        run: npm run package:dry-run
+
+      - name: Build and inspect Python wheel
+        working-directory: ${{ github.workspace }}
+        run: |
+          wheel_dir=$(mktemp -d)
+          python -m pip wheel . --no-deps -w "$wheel_dir"
+          python - "$wheel_dir" <<'PY'
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          wheel = next(Path(sys.argv[1]).glob("*.whl"))
+          with zipfile.ZipFile(wheel) as archive:
+              names = set(archive.namelist())
+              assert "pet_image_cli/pack.py" in names
+              entry_points = next(
+                  name for name in names if name.endswith(".dist-info/entry_points.txt")
+              )
+              text = archive.read(entry_points).decode()
+              assert "pet-image = pet_image_cli.cli:main" in text
+              assert "pet-image-pack = pet_image_cli.pack:main" in text
+          PY
+
+      - name: Smoke test extracted Agent Skill package
+        working-directory: ${{ github.workspace }}
+        run: |
+          package_dir=$(mktemp -d)
+          archive=$(npm pack --silent --pack-destination "$package_dir")
+          tar -xzf "$package_dir/$archive" -C "$package_dir"
+          mkdir -p "$package_dir/bin"
+          capture="$package_dir/args.txt"
+          printf '#!/usr/bin/env sh\nprintf "%%s\\n" "$@" > "$PET_IMAGE_CAPTURE"\n' > "$package_dir/bin/pet-image-pack"
+          chmod +x "$package_dir/bin/pet-image-pack"
+          PATH="$package_dir/bin:$PATH" PET_IMAGE_CAPTURE="$capture" \
+            python -S "$package_dir/package/skills/pet-image-skill/scripts/pack.py" \
+            --dry-run --breed "Shiba Inu"
+          grep -Fx -- '--dry-run' "$capture"
+          grep -Fx -- '--breed' "$capture"
+          ! grep -Fx -- '--' "$capture"

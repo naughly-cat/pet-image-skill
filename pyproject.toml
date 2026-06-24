@@ -1,6 +1,6 @@
 [project]
 name = "pet-image-cli"
-version = "1.0.0"
+version = "1.1.0"
 description = "Breed-accurate pet image generation and reference-image editing CLI for pet-image-skill."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -29,7 +29,8 @@ classifiers = [
   "Topic :: Multimedia :: Graphics",
 ]
 dependencies = [
-  "openai>=1.55",
+  "openai>=2.43,<3",
+  "Pillow>=10",
   "python-dotenv>=1.0",
 ]
 
