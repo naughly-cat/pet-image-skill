@@ -51,7 +51,7 @@ class PetImageCliTests(unittest.TestCase):
     def test_dry_run_reference_image_routes_to_edits_endpoint(self):
         with tempfile.TemporaryDirectory() as tmp:
             ref = Path(tmp) / "pet.png"
-            ref.write_bytes(b"fake image bytes")
+            ref.write_bytes(b"\x89PNG\r\n\x1a\nvalid stub")
 
             result = self.run_cli(
                 "--dry-run",
@@ -104,6 +104,14 @@ class PetImageCliTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("--size", result.stderr.lower())
+
+    def test_gpt_image_2_size_constraints(self):
+        from pet_image_cli.cli import validate_resolved_size
+
+        self.assertEqual(validate_resolved_size("1024x1024"), (1024, 1024))
+        for value in ("100x100", "1025x1024", "4096x4096", "4096x1024"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_resolved_size(value)
 
     def _b64_item(self, payload: bytes) -> SimpleNamespace:
         return SimpleNamespace(b64_json=base64.b64encode(payload).decode(), url=None)

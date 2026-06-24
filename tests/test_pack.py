@@ -13,6 +13,14 @@ sys.path.insert(0, str(ROOT / "src"))
 from pet_image_cli import pack  # noqa: E402
 
 
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def write_png_stub(path: Path) -> Path:
+    path.write_bytes(PNG_SIGNATURE + b"stub")
+    return path
+
+
 class PackParsingTests(unittest.TestCase):
     def test_default_expressions_are_six_known_set(self):
         self.assertEqual(
@@ -40,6 +48,93 @@ class PackParsingTests(unittest.TestCase):
         self.assertIn("摸鱼", ns.expressions[1].face)
 
 
+class PackValidationTests(unittest.TestCase):
+    def test_requires_reference_image_or_breed(self):
+        with self.assertRaisesRegex(ValueError, "--image or --breed"):
+            pack.validate_pack_args(pack.parse_pack_args([]))
+
+    def test_rejects_empty_and_oversized_expression_sets(self):
+        with self.assertRaisesRegex(ValueError, "at least one expression"):
+            pack.validate_pack_args(
+                pack.parse_pack_args(
+                    ["--breed", "Shiba Inu", "--expressions", ","]
+                )
+            )
+        names = ",".join(f"表情{i}" for i in range(17))
+        with self.assertRaisesRegex(ValueError, "at most 16"):
+            pack.validate_pack_args(
+                pack.parse_pack_args(
+                    ["--breed", "Shiba Inu", "--expressions", names]
+                )
+            )
+
+    def test_accepts_only_valid_square_pack_sizes(self):
+        valid = (
+            ("square", "1024x1024"),
+            ("1k", "1024x1024"),
+            ("2k", "2048x2048"),
+        )
+        for value, expected in valid:
+            with self.subTest(value=value):
+                args = pack.parse_pack_args(
+                    ["--breed", "Shiba Inu", "--size", value]
+                )
+                self.assertEqual(pack.validate_pack_args(args), expected)
+
+        for value in (
+            "banana", "portrait", "100x100", "1024x1536", "1025x1025"
+        ):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                pack.validate_pack_args(
+                    pack.parse_pack_args(
+                        ["--breed", "Shiba Inu", "--size", value]
+                    )
+                )
+
+    def test_validates_reference_extension_magic_and_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            missing = root / "missing.png"
+            with self.assertRaisesRegex(ValueError, "not found"):
+                pack.validate_pack_args(
+                    pack.parse_pack_args(["-i", str(missing)])
+                )
+
+            unsupported = root / "pet.txt"
+            unsupported.write_bytes(PNG_SIGNATURE)
+            with self.assertRaisesRegex(ValueError, "unsupported image format"):
+                pack.validate_pack_args(
+                    pack.parse_pack_args(["-i", str(unsupported)])
+                )
+
+            mismatch = root / "pet.png"
+            mismatch.write_bytes(b"not-an-image")
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                pack.validate_pack_args(
+                    pack.parse_pack_args(["-i", str(mismatch)])
+                )
+
+            oversized = root / "large.png"
+            with oversized.open("wb") as handle:
+                handle.write(PNG_SIGNATURE)
+                handle.seek(pack.MAX_REFERENCE_IMAGE_BYTES)
+                handle.write(b"x")
+            with self.assertRaisesRegex(ValueError, "larger than 50 MiB"):
+                pack.validate_pack_args(
+                    pack.parse_pack_args(["-i", str(oversized)])
+                )
+
+    def test_expression_slug_and_containment_are_safe(self):
+        self.assertEqual(
+            pack.safe_filename_slug("foo/../../escaped"), "foo-escaped"
+        )
+        self.assertEqual(pack.safe_filename_slug("开心 😊"), "开心")
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "out"
+            with self.assertRaisesRegex(ValueError, "outside output directory"):
+                pack.ensure_within_directory(Path(tmp) / "escaped.png", out_dir)
+
+
 class ExpressionPromptTests(unittest.TestCase):
     def test_includes_identity_expression_breed_text_and_guard(self):
         expr = pack.DEFAULT_EXPRESSIONS[1]  # 生气, text "哼!"
@@ -62,7 +157,7 @@ class ResolveAnchorTests(unittest.TestCase):
     def test_uses_reference_image_without_api(self):
         with tempfile.TemporaryDirectory() as tmp:
             ref = Path(tmp) / "pet.png"
-            ref.write_bytes(b"x")
+            write_png_stub(ref)
             ns = pack.parse_pack_args(["-i", str(ref)])
             with mock.patch.object(pack.pet_cli, "call_api") as m:
                 anchor = pack.resolve_anchor(ns, Path(tmp) / "out")
@@ -142,7 +237,7 @@ class GeneratePackTests(unittest.TestCase):
         fake_call, fake_write, calls = self._fakes(fail_on_emotion="angry")
         with tempfile.TemporaryDirectory() as tmp:
             ref = Path(tmp) / "pet.png"
-            ref.write_bytes(b"x")
+            write_png_stub(ref)
             out = Path(tmp) / "pack"
             ns = pack.parse_pack_args([
                 "-i", str(ref), "-o", str(out), "--no-sheet",
@@ -165,7 +260,7 @@ class GeneratePackTests(unittest.TestCase):
             self.skipTest("Pillow not installed")
         with tempfile.TemporaryDirectory() as tmp:
             ref = Path(tmp) / "pet.png"
-            ref.write_bytes(b"x")
+            write_png_stub(ref)
             out = Path(tmp) / "pack"
             ns = pack.parse_pack_args(["-i", str(ref), "-o", str(out), "--expressions", "开心,委屈"])
             with mock.patch.object(pack.pet_cli, "call_api", fake_call), \

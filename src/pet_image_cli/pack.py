@@ -10,12 +10,17 @@ from __future__ import annotations
 
 import argparse
 import math
+import re
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 from pet_image_cli import cli as pet_cli  # noqa: E402
+
+
+MAX_EXPRESSIONS = 16
+MAX_REFERENCE_IMAGE_BYTES = pet_cli.MAX_REFERENCE_IMAGE_BYTES
 
 
 @dataclass(frozen=True)
@@ -78,6 +83,44 @@ def parse_pack_args(argv: list[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     args.expressions = resolve_expressions(parse_expression_names(args.expressions))
     return args
+
+
+def safe_filename_slug(value: str, max_len: int = 48) -> str:
+    """Return a bounded Unicode filename component without path syntax."""
+    cleaned = re.sub(r"[^\w-]+", "-", value, flags=re.UNICODE)
+    return cleaned.strip("-_")[:max_len] or "expression"
+
+
+def ensure_within_directory(path: Path, directory: Path) -> Path:
+    """Resolve ``path`` and reject writes outside ``directory``."""
+    resolved_directory = directory.resolve()
+    resolved_path = path.resolve()
+    try:
+        resolved_path.relative_to(resolved_directory)
+    except ValueError as exc:
+        raise ValueError(
+            f"output path is outside output directory: {resolved_path}"
+        ) from exc
+    return resolved_path
+
+
+def validate_pack_args(args: argparse.Namespace) -> str:
+    """Validate a pack request and return its concrete square size."""
+    breed = (args.breed or "").strip()
+    if args.image is None and not breed:
+        raise ValueError("provide --image or --breed as the pet identity source")
+    if args.image is not None:
+        pet_cli.validate_input_image(args.image, MAX_REFERENCE_IMAGE_BYTES)
+    count = len(args.expressions)
+    if count < 1:
+        raise ValueError("provide at least one expression")
+    if count > MAX_EXPRESSIONS:
+        raise ValueError(f"a pack supports at most {MAX_EXPRESSIONS} expressions")
+    size = pet_cli.resolve_size(args.size, None)
+    width, height = pet_cli.validate_resolved_size(size)
+    if width != height:
+        raise ValueError("emoji-pack images must use a square size")
+    return size
 
 
 IDENTITY_CLAUSE = (
@@ -200,12 +243,13 @@ def _default_out_dir() -> Path:
 
 
 def generate_pack(args: argparse.Namespace) -> PackResult:
+    size = validate_pack_args(args)
     out_dir = (args.out_dir or _default_out_dir()).resolve()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    size = pet_cli.resolve_size(args.size, None)
 
     if args.dry_run:
         return _dry_run_plan(args, out_dir, size)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     anchor = resolve_anchor(args, out_dir)
     result = PackResult(out_dir=out_dir, anchor=anchor.path, anchor_generated=anchor.generated)
