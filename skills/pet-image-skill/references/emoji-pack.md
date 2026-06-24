@@ -8,20 +8,21 @@ Load this when the user wants a **set of chat stickers / 表情包** of one pet 
 
 ## Identity & consistency (most important)
 Both paths converge on **one anchor image referenced by every expression** — consistency comes from the anchor, not from re-rolling.
-- **Has a pet photo** → use it as the anchor.
-- **No photo** → first generate a **character sheet (定妆照)**: a neutral, front-facing, clean-background reference, then use *that* as the anchor.
+- **Has a pet photo** → use it as the anchor (`-i pet.png`).
+- **No photo** → provide `--breed`; the CLI first generates a neutral, full-body **character sheet (定妆照)** and uses it as the anchor.
+- A request without either `-i` or `--breed` is rejected before any API call.
 
 ## Default expression set
-| # | name | mood | face/body |
-|---|---|---|---|
-| 1 | 开心 | happy | beaming smile, squinted happy eyes |
-| 2 | 生气 | angry | furrowed brow, puffed cheeks, pout |
-| 3 | 委屈 | wronged | teary puppy eyes, pouty lip |
-| 4 | 困 | sleepy | droopy eyes, "Z", nodding off |
-| 5 | 震惊 | shocked | wide eyes, open mouth, frozen |
-| 6 | 调皮 | smug | wink, smirk, cheeky pose |
+| # | name | mood | face/body | caption |
+|---|---|---|---|---|
+| 1 | 开心 | happy | beaming open-mouth smile, happy squinted eyes, joyful bounce | `""` |
+| 2 | 生气 | angry | furrowed brow, puffed cheeks, tiny angry puff, arms-crossed pout | `哼!` |
+| 3 | 委屈 | wronged | big teary puppy eyes, pouty lip, head tilted down | `呜呜` |
+| 4 | 困 | sleepy | half-closed droopy eyes, small "Z", nodding off | `困…` |
+| 5 | 震惊 | shocked | wide round eyes, tiny open mouth, startled freeze | `?!` |
+| 6 | 调皮 | smug | one-eyed wink, playful smirk, cheeky pose | `嘿嘿` |
 
-Customize with `--expressions "开心,摸鱼,震惊"` (unknown names get a generic expression).
+Customize with `--expressions "开心,摸鱼,震惊"` (unknown names get a generic expression). A pack must contain **1–16** expressions.
 
 ## Chinese text
 GPT Image 2 renders Chinese unreliably. Keep captions **short, large, bold, high-contrast**. If a caption comes out garbled, **re-roll just that one expression** (pack.py isolates failures).
@@ -32,16 +33,25 @@ Every prompt carries: correct limb/paw count, no extra or fused digits, no warpe
 ## CLI (Mode A)
 ```bash
 # from a reference photo
-python3 skills/pet-image-skill/scripts/pack.py \
+pet-image-pack \
   -i my-pet.png --expressions "开心,生气,委屈,困,震惊,调皮" -o ./my-pack/
 
 # no photo → generate a character sheet first
-python3 skills/pet-image-skill/scripts/pack.py \
+pet-image-pack \
   --breed "Shiba Inu" --markers "red-sesame coat, white bib, curled tail" -o ./shiba-pack/
+
+# copied Agent Skill fallback
+python3 skills/pet-image-skill/scripts/pack.py --breed "Shiba Inu" --dry-run
 ```
-- `--no-sheet` skips the contact sheet (needs Pillow: `pip install pillow`).
+- Each successful expression is written separately in PNG, JPEG, or WebP.
+- The optional contact sheet is always PNG; `--no-sheet` skips it.
+- Pack sizes must be square: `square`, `1k`, `2k`, or a valid square literal.
 - `--dry-run` prints the plan without calling the API.
 - A single failed expression does not abort the pack; the summary lists successes and failures.
+
+## Output limitation
+
+`gpt-image-2` does not support a transparent background. These outputs are reaction images / chat-sticker artwork, not transparent ready-to-upload sticker files. Native WeChat, Telegram, LINE, and WhatsApp export is outside this workflow.
 
 ## Modes B / C (no local key)
 Use the recipe above to write the per-expression prompts yourself and hand them to the host image tool (Mode B), or output the structured prompts for the user to run elsewhere (Mode C). Anchor identity by referencing the same photo / character sheet in every prompt.

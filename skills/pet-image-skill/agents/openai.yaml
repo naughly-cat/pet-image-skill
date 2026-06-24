@@ -1,8 +1,8 @@
 interface:
   display_name: "Pet Image Skill"
-  short_description: "Pet photos to avatars, stickers, wallpapers, and portraits"
+  short_description: "Pet photos to avatars, emoji packs, stickers, and portraits"
   brand_color: "#7C5CFC"
-  default_prompt: "Use $pet-image-skill to turn my pet photo into a breed-accurate avatar."
+  default_prompt: "Use $pet-image-skill to turn my pet photo into a breed-accurate avatar or emoji pack."
 
 policy:
   allow_implicit_invocation: true

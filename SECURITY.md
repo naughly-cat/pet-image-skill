@@ -7,6 +7,7 @@ We support the following versions with security updates:
 
 | Version | Supported |
 | --- | --- |
+| 1.1.x | :white_check_mark: Yes |
 | 1.0.x | :white_check_mark: Yes |
 | < 1.0.0 | :x: No |
 
@@ -31,6 +32,7 @@ This project ships **NO API keys**. The local CLI reads `OPENAI_API_KEY` from yo
 
 | 版本 | 是否支持 |
 | --- | --- |
+| 1.1.x | :white_check_mark: 是 |
 | 1.0.x | :white_check_mark: 是 |
 | < 1.0.0 | :x: 否 |
 

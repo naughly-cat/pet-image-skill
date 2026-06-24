@@ -1,26 +1,27 @@
 ---
 name: pet-image-skill
-description: "Use this skill when a user asks to generate, create, draw, render, or edit pet/animal images with GPT Image 2 or a host image tool, including pet photo to avatar, sticker, wallpaper, memorial art, breed-accurate cats, dogs, rabbits, birds, exotic pets, reference-image editing, inpainting, cards, social posts, or pet portraits. Search the bundled pet gallery first, refine breed markers and anatomy, then call `pet-image` or `scripts/generate.py` when local rendering is available; otherwise hand the final prompt to the host image tool."
+description: "Use when a user asks to generate or edit pet and animal images, including pet-photo transformations, breed-accurate portraits, avatars, stickers, wallpaper, memorial art, cards, social posts, inpainting, emoji pack sets, chat stickers, reaction stickers, 表情包, cats, dogs, rabbits, birds, or exotic pets."
 ---
 
 # pet-image-skill
 
-Pet-vertical GPT Image 2 prompt gallery + runnable image CLI. Gallery-first: search the bundled pet library before drafting, then render via the packaged `pet-image` CLI when available. Fall back to the host image tool or prompt-only advice when no local renderer/key exists.
+Pet-vertical GPT Image 2 prompt gallery + runnable image CLIs. Gallery-first: search the bundled pet library before drafting, then render single images with `pet-image` or reaction packs with `pet-image-pack`. Fall back to the host image tool or prompt-only advice when no local renderer/key exists.
 
 ## Operating loop
 
 1. **Classify request**: `generate`, `reference edit`, `inpaint`, `multi-reference`, or `emoji-pack`; identify species, breed, preset (`avatar`, `sticker`, `wallpaper`, `memorial`, `card`, `social`, `portrait`), composition, size, quality, and reference images.
 2. **Search the pet gallery first**: open `references/gallery.md`, locate the matching species directory, then load the ONE closest `references/<species>/no<NN>-<slug>.md` template (2-3 only for hybrids).
-3. **Refine with craft**: load `references/craft.md` and check breed markers against `references/pet-breeds.md`. Load `references/workflows.md` for pet-photo transformations, reference edits, inpainting, memorial art, stickers, or wallpapers.
+3. **Refine with craft**: load `references/craft.md` and check breed markers against `references/pet-breeds.md`. Load `references/workflows.md` for pet-photo transformations, reference edits, inpainting, memorial art, stickers, or wallpapers. For `emoji-pack`, also load `references/emoji-pack.md`.
 4. **Confer when useful**: for costly, ambiguous, or sentimental work, ask at most one concise question about breed, mood, text, or output use. Skip discussion for precise "generate now" requests.
 5. **Preflight**: verify endpoint mode, size, quality, output path, and any `-i` / `-m` files. Never print API keys.
 6. **Execute**:
-   - Mode A: call `pet-image` or `scripts/generate.py`.
+   - Mode A, emoji pack: call `pet-image-pack` or `scripts/pack.py`.
+   - Mode A, other image work: call `pet-image` or `scripts/generate.py`.
    - Mode B: if the host has a native image tool and the user prefers it, hand over the final prompt plus size/quality.
    - Mode C: output the structured JSON and assembled plain prompt; do not pretend an image was generated.
 7. **Report**: output file path(s), mode, key flags, and one concise refinement suggestion if useful.
 
-Fast path: precise request + "generate now" -> quick gallery/craft check -> CLI or host render.
+Fast path: precise request + "generate now" -> quick gallery/craft check -> CLI or host render. For 表情包, use one identity anchor for every expression and render through `pet-image-pack`.
 
 ## CLI resolution
 
@@ -39,13 +40,26 @@ python3 skills/pet-image-skill/scripts/generate.py -p "PROMPT" [options]
 
 `scripts/generate.py` resolves: repo-local `src/pet_image_cli` -> installed package -> `pet-image` executable -> transient `uvx` / `uv` fallback.
 
+Emoji-pack resolution follows the same pattern:
+
+```bash
+# Existing installed CLI
+pet-image-pack -i pet.png --expressions "开心,生气,委屈"
+
+# Installed/copied skill folder
+python3 "$SKILL_DIR/scripts/pack.py" -i pet.png --expressions "开心,生气,委屈"
+
+# From this repo checkout
+python3 skills/pet-image-skill/scripts/pack.py --breed "Shiba Inu" --dry-run
+```
+
 ## Render modes
 
 Probe with `scripts/check-mode.js [--json]` when unsure.
 
 | Mode | When | What to do |
 |---|---|---|
-| **A · local-render** | `OPENAI_API_KEY` is set and local CLI/launcher is available | Call `pet-image` or `scripts/generate.py`; API calls may bill the user's OpenAI account. |
+| **A · local-render** | `OPENAI_API_KEY` is set and local CLI/launcher is available | Call `pet-image` / `scripts/generate.py`, or `pet-image-pack` / `scripts/pack.py` for 表情包; API calls may bill the user's OpenAI account. |
 | **B · host-delegate** | Host has a native image tool or user does not want local key use | Generate the final prompt, then hand it to the host image tool. |
 | **C · advisor-only** | No key and no host image tool | Output structured JSON + assembled prompt only. |
 
@@ -81,6 +95,7 @@ pet-image -p "replace the background with a warm garden" -i my-pet.png -m backgr
 |---|---|---|
 | Avatar / portrait | `portrait` | `high` |
 | Sticker | `square` | `medium` or `high` |
+| Emoji pack / reaction stickers | `square`, `1k`, or `2k` | `high` |
 | Phone wallpaper | `tall` | `high` |
 | Social post | `square` | `medium-high` |
 | Greeting card | `portrait` | `high` |

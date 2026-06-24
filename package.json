@@ -1,7 +1,7 @@
 {
   "name": "pet-image-skill",
   "version": "1.1.0",
-  "description": "Runnable pet-focused GPT Image 2 skill and CLI for pet avatars, stickers, wallpapers, memorial art, and breed-accurate portraits.",
+  "description": "Runnable pet-focused GPT Image 2 skill and CLIs for avatars, emoji packs, reaction stickers, wallpapers, memorial art, and breed-accurate portraits.",
   "main": "skills/pet-image-skill/SKILL.md",
   "files": [
     ".claude-plugin/",
@@ -36,7 +36,7 @@
   "keywords": [
     "pet", "animal", "cat", "dog", "rabbit", "bird", "exotic",
     "gpt-image-2", "prompt-gallery", "prompt-library", "agent-skill",
-    "claude-code", "chatgpt", "cursor", "image-generation", "prompt-engineering"
+    "claude-code", "chatgpt", "cursor", "emoji-pack", "reaction-stickers", "image-generation", "prompt-engineering"
   ],
   "author": "naughly-cat",
   "license": "Apache-2.0",
