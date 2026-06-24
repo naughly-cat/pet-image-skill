@@ -273,7 +273,19 @@ def _dry_run_plan(args: argparse.Namespace, out_dir: Path, size: str) -> PackRes
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_pack_args(argv)
-    raise NotImplementedError  # wired in Task 6
+    result = generate_pack(args)
+    if args.dry_run:
+        return 0
+    print(f"pack → {result.out_dir}")
+    anchor_kind = "generated" if result.anchor_generated else "from reference"
+    print(f"anchor: {result.anchor} ({anchor_kind})")
+    for path in result.written:
+        print(f"  ✓ {path}")
+    for failure in result.failed:
+        print(f"  ✗ {failure}", file=sys.stderr)
+    if result.sheet:
+        print(f"contact sheet: {result.sheet}")
+    return 1 if result.failed else 0
 
 
 if __name__ == "__main__":

@@ -176,5 +176,26 @@ class GeneratePackTests(unittest.TestCase):
             self.assertTrue(result.sheet.exists())
 
 
+class MainSmokeTests(unittest.TestCase):
+    def test_cli_dry_run_prints_plan_without_api(self):
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "skills" / "pet-image-skill" / "scripts" / "pack.py"),
+                "--dry-run",
+                "--breed", "Shiba Inu",
+                "--expressions", "开心,生气",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("anchor:", result.stdout)
+        self.assertIn("开心", result.stdout)
+        self.assertIn("prompt:", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
