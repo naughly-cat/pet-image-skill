@@ -126,21 +126,25 @@ def validate_pack_args(args: argparse.Namespace) -> str:
 IDENTITY_CLAUSE = (
     "Use the reference image as the identity anchor; preserve the pet's markings, "
     "face shape, coat colors, ear shape, eye color, body proportions, and recognizable "
-    "look while changing only the emotion."
+    "look while changing only the requested expression, pose, and caption."
 )
 STYLE_CLAUSE = (
-    "cute chibi sticker style, big expressive head, simple flat background, bold clean "
-    "outlines, centered square composition."
+    "one character only in a cute chibi reaction-image style, big expressive head, "
+    "simple flat background, bold clean outlines, centered square composition, safe "
+    "margins around the character, no cropping."
 )
 ANATOMY_GUARD = (
     "correct number of limbs and paws, no extra or fused digits, no warped facial "
-    "features, clean readable silhouette."
+    "features, no duplicate animals, clean readable silhouette."
 )
 TEXT_GUIDE = "short Chinese caption, large bold clear characters, high contrast, fully legible"
 
 
 def expression_prompt(expr: Expression, breed: str | None = None) -> str:
-    parts: list[str] = [f"The pet shows a {expr.emotion} ({expr.name}) mood: {expr.face}."]
+    article = "an" if expr.emotion[:1].lower() in "aeiou" else "a"
+    parts: list[str] = [
+        f"The pet shows {article} {expr.emotion} ({expr.name}) mood: {expr.face}."
+    ]
     if breed:
         parts.append(f"The pet is a {breed}; keep its breed-accurate features.")
     parts.append(IDENTITY_CLAUSE)
@@ -161,11 +165,12 @@ def character_sheet_prompt(breed: str | None, markers: str | None) -> str:
     subject = f"a {breed}" if breed else "a pet"
     marker_clause = f" Signature features: {markers}." if markers else ""
     return (
-        f"Neutral character sheet (定妆照) of {subject}, front-facing, head and shoulders "
-        f"centered, calm neutral expression, clean plain white background, even soft studio "
-        f"lighting.{marker_clause} This image is an identity reference, so capture the pet's "
-        "exact markings, coat colors, eye color, ear shape, and proportions clearly. "
-        "Anatomically correct."
+        f"Neutral full-body character sheet (定妆照) of {subject}, one pet only, "
+        f"front-facing and fully visible from ears to paws and tail, centered with a calm "
+        f"neutral expression, clean plain white background, even soft studio lighting."
+        f"{marker_clause} This image is an identity reference, so capture the pet's exact "
+        "markings, coat colors, eye color, ear shape, tail, limbs, and proportions clearly. "
+        "Anatomically correct, no cropped body parts, no duplicate animal."
     )
 
 
@@ -193,9 +198,16 @@ def resolve_anchor(args: argparse.Namespace, out_dir: Path) -> AnchorResult:
         "size": size,
     }
     api_args = _ns(quality=args.quality, output_format=args.output_format, moderation="low")
-    out_path = out_dir / "character-sheet.png"
+    out_path = ensure_within_directory(
+        out_dir / f"character-sheet.{args.output_format}", out_dir
+    )
     response = pet_cli.call_api(api_args, request)
-    written = pet_cli.write_outputs(response.data, out_path, 1)
+    data = getattr(response, "data", None) or []
+    if not data:
+        raise RuntimeError("API returned no anchor image")
+    written = pet_cli.write_outputs(data, out_path, 1)
+    if not written:
+        raise RuntimeError("failed to write generated anchor image")
     return AnchorResult(written[0], generated=True)
 
 
@@ -218,13 +230,21 @@ def compose_sheet(
     rows = math.ceil(n / cols)
     cell = tile + gap
     canvas = Image.new("RGB", (cols * cell + gap, rows * cell + gap), "white")
-    for idx, img_path in enumerate(images):
-        r, c = divmod(idx, cols)
-        im = Image.open(img_path).convert("RGB").resize((tile, tile))
-        canvas.paste(im, (gap + c * cell, gap + r * cell))
-    out.parent.mkdir(parents=True, exist_ok=True)
-    canvas.save(out)
-    return out
+    try:
+        for idx, img_path in enumerate(images):
+            r, c = divmod(idx, cols)
+            with Image.open(img_path) as source:
+                tile_image = source.convert("RGB").resize((tile, tile))
+            try:
+                canvas.paste(tile_image, (gap + c * cell, gap + r * cell))
+            finally:
+                tile_image.close()
+        out.parent.mkdir(parents=True, exist_ok=True)
+        target = pet_cli.unique_path(out)
+        canvas.save(target, format="PNG")
+        return target
+    finally:
+        canvas.close()
 
 
 @dataclass
@@ -238,7 +258,7 @@ class PackResult:
 
 
 def _default_out_dir() -> Path:
-    stamp = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
+    stamp = datetime.now().strftime("%Y-%m-%d-%H-%M-%S-%f")
     return Path.cwd() / "pet-image-output" / f"emoji-pack-{stamp}"
 
 
@@ -255,7 +275,12 @@ def generate_pack(args: argparse.Namespace) -> PackResult:
     result = PackResult(out_dir=out_dir, anchor=anchor.path, anchor_generated=anchor.generated)
 
     for idx, expr in enumerate(args.expressions, start=1):
-        target = pet_cli.unique_path(out_dir / f"pack-{idx:02d}-{expr.name}.{args.output_format}")
+        print(f"[{idx}/{len(args.expressions)}] {expr.name}", flush=True)
+        slug = safe_filename_slug(expr.name)
+        target = ensure_within_directory(
+            out_dir / f"pack-{idx:02d}-{slug}.{args.output_format}", out_dir
+        )
+        target = pet_cli.unique_path(target)
         request = {
             "endpoint": "edits",
             "prompt": expression_prompt(expr, breed=args.breed),
@@ -289,7 +314,8 @@ def _dry_run_plan(args: argparse.Namespace, out_dir: Path, size: str) -> PackRes
     if args.image:
         anchor_desc, generated = args.image, False
     else:
-        anchor_desc, generated = Path(out_dir / "character-sheet.png"), True
+        anchor_desc = Path(out_dir / f"character-sheet.{args.output_format}")
+        generated = True
     print(f"dry-run · out_dir={out_dir} size={size} quality={args.quality} sheet={args.sheet}")
     print(f"anchor: {anchor_desc} ({'generated' if generated else 'from reference'})")
     for idx, expr in enumerate(args.expressions, start=1):
@@ -301,7 +327,14 @@ def _dry_run_plan(args: argparse.Namespace, out_dir: Path, size: str) -> PackRes
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_pack_args(argv)
-    result = generate_pack(args)
+    try:
+        result = generate_pack(args)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     if args.dry_run:
         return 0
     print(f"pack → {result.out_dir}")

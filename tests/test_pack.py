@@ -1,9 +1,11 @@
 import base64
+import io
 import subprocess
 import sys
 import tempfile
 import types
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -13,11 +15,14 @@ sys.path.insert(0, str(ROOT / "src"))
 from pet_image_cli import pack  # noqa: E402
 
 
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_BYTES = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+)
+PNG_SIGNATURE = PNG_BYTES[:8]
 
 
 def write_png_stub(path: Path) -> Path:
-    path.write_bytes(PNG_SIGNATURE + b"stub")
+    path.write_bytes(PNG_BYTES)
     return path
 
 
@@ -146,6 +151,9 @@ class ExpressionPromptTests(unittest.TestCase):
         self.assertIn("哼!", prompt)               # baked caption
         self.assertIn("legible", prompt.lower())   # text guidance
         self.assertIn("limb", prompt.lower())      # anatomy guard
+        self.assertIn("one character only", prompt.lower())
+        self.assertIn("safe margins", prompt.lower())
+        self.assertNotIn("changing only the emotion", prompt.lower())
 
     def test_no_text_omits_caption_guidance(self):
         expr = pack.DEFAULT_EXPRESSIONS[0]  # 开心, no text
@@ -185,13 +193,36 @@ class ResolveAnchorTests(unittest.TestCase):
             self.assertTrue(anchor.path.exists())
             self.assertEqual(anchor.path.read_bytes(), b"sheet")
 
+    def test_generated_anchor_uses_requested_extension(self):
+        ns = pack.parse_pack_args(["--breed", "Shiba Inu", "--format", "jpeg"])
+        response = types.SimpleNamespace(
+            data=[types.SimpleNamespace(b64_json="eA==", url=None)]
+        )
+        with tempfile.TemporaryDirectory() as tmp, \
+             mock.patch.object(pack.pet_cli, "call_api", return_value=response), \
+             mock.patch.object(pack.pet_cli, "write_outputs", return_value=[]) as write:
+            with self.assertRaisesRegex(RuntimeError, "failed to write"):
+                pack.resolve_anchor(ns, Path(tmp))
+        self.assertEqual(write.call_args.args[1].suffix, ".jpeg")
+
+    def test_empty_anchor_response_has_clear_error(self):
+        ns = pack.parse_pack_args(["--breed", "Shiba Inu"])
+        response = types.SimpleNamespace(data=[])
+        with tempfile.TemporaryDirectory() as tmp, \
+             mock.patch.object(pack.pet_cli, "call_api", return_value=response):
+            with self.assertRaisesRegex(RuntimeError, "API returned no anchor image"):
+                pack.resolve_anchor(ns, Path(tmp))
+
+    def test_character_sheet_prompt_is_neutral_full_body(self):
+        prompt = pack.character_sheet_prompt("Shiba Inu", "curled tail")
+        self.assertIn("full-body", prompt)
+        self.assertNotIn("head and shoulders", prompt)
+
 
 class ComposeSheetTests(unittest.TestCase):
     def test_makes_grid_from_tiles(self):
-        try:
-            from PIL import Image
-        except ImportError:
-            self.skipTest("Pillow not installed")
+        from PIL import Image
+
         with tempfile.TemporaryDirectory() as tmp:
             tiles = []
             for i in range(4):
@@ -201,17 +232,21 @@ class ComposeSheetTests(unittest.TestCase):
             out = Path(tmp) / "sheet.png"
             result = pack.compose_sheet(tiles, out, tile=50, gap=4)
             self.assertTrue(result.exists())
-            w, h = Image.open(result).size
-            self.assertGreater(w, 50)
-            self.assertGreater(h, 50)
+            with Image.open(result) as sheet:
+                self.assertEqual(sheet.size, (112, 112))
 
-    def test_raises_without_pillow(self):
-        try:
-            import PIL  # noqa: F401
-            self.skipTest("Pillow is installed; cannot exercise the missing-path")
-        except ImportError:
-            with self.assertRaises(RuntimeError):
-                pack.compose_sheet([Path("x.png")], Path("out.png"))
+    def test_does_not_overwrite_existing_sheet(self):
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tile = Path(tmp) / "tile.png"
+            Image.new("RGB", (10, 10), "red").save(tile)
+            out = Path(tmp) / "pack-contact-sheet.png"
+            out.write_bytes(b"existing")
+            result = pack.compose_sheet([tile], out, tile=10, gap=2)
+            self.assertEqual(out.read_bytes(), b"existing")
+            self.assertNotEqual(result, out)
+            self.assertTrue(result.exists())
 
 
 class GeneratePackTests(unittest.TestCase):
@@ -223,12 +258,12 @@ class GeneratePackTests(unittest.TestCase):
             if fail_on_emotion and fail_on_emotion in request["prompt"]:
                 raise RuntimeError("boom")
             return types.SimpleNamespace(
-                data=[types.SimpleNamespace(b64_json=base64.b64encode(b"img").decode(), url=None)]
+                data=[types.SimpleNamespace(b64_json=base64.b64encode(PNG_BYTES).decode(), url=None)]
             )
 
         def fake_write_outputs(data, out_path, n):
             Path(out_path).parent.mkdir(parents=True, exist_ok=True)
-            Path(out_path).write_bytes(b"img")
+            Path(out_path).write_bytes(PNG_BYTES)
             return [Path(out_path)]
 
         return fake_call_api, fake_write_outputs, calls
@@ -254,10 +289,6 @@ class GeneratePackTests(unittest.TestCase):
 
     def test_composes_sheet_when_requested(self):
         fake_call, fake_write, _ = self._fakes()
-        try:
-            from PIL import Image  # noqa: F401
-        except ImportError:
-            self.skipTest("Pillow not installed")
         with tempfile.TemporaryDirectory() as tmp:
             ref = Path(tmp) / "pet.png"
             write_png_stub(ref)
@@ -268,6 +299,54 @@ class GeneratePackTests(unittest.TestCase):
                 result = pack.generate_pack(ns)
             self.assertIsNotNone(result.sheet)
             self.assertTrue(result.sheet.exists())
+
+    def test_custom_expression_filename_stays_inside_output_directory(self):
+        fake_call, fake_write, _ = self._fakes()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ref = write_png_stub(root / "pet.png")
+            out = root / "pack"
+            ns = pack.parse_pack_args([
+                "-i", str(ref), "-o", str(out), "--no-sheet",
+                "--expressions", "foo/../../escaped",
+            ])
+            with mock.patch.object(pack.pet_cli, "call_api", fake_call), \
+                 mock.patch.object(pack.pet_cli, "write_outputs", fake_write):
+                result = pack.generate_pack(ns)
+            self.assertEqual(len(result.written), 1)
+            result.written[0].resolve().relative_to(out.resolve())
+            self.assertNotIn("..", result.written[0].parts)
+
+    def test_dry_run_does_not_create_output_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "not-created"
+            ns = pack.parse_pack_args([
+                "--breed", "Shiba Inu", "-o", str(out), "--dry-run",
+                "--expressions", "开心", "--format", "jpeg",
+            ])
+            with redirect_stdout(io.StringIO()):
+                result = pack.generate_pack(ns)
+            self.assertFalse(out.exists())
+            self.assertEqual(result.anchor.suffix, ".jpeg")
+
+    def test_default_output_directories_do_not_collide(self):
+        self.assertNotEqual(pack._default_out_dir(), pack._default_out_dir())
+
+    def test_reports_progress_before_each_expression(self):
+        fake_call, fake_write, _ = self._fakes()
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = write_png_stub(Path(tmp) / "pet.png")
+            ns = pack.parse_pack_args([
+                "-i", str(ref), "-o", str(Path(tmp) / "pack"), "--no-sheet",
+                "--expressions", "开心,生气",
+            ])
+            stdout = io.StringIO()
+            with mock.patch.object(pack.pet_cli, "call_api", fake_call), \
+                 mock.patch.object(pack.pet_cli, "write_outputs", fake_write), \
+                 redirect_stdout(stdout):
+                pack.generate_pack(ns)
+            self.assertIn("[1/2] 开心", stdout.getvalue())
+            self.assertIn("[2/2] 生气", stdout.getvalue())
 
 
 class MainSmokeTests(unittest.TestCase):
@@ -289,6 +368,22 @@ class MainSmokeTests(unittest.TestCase):
         self.assertIn("anchor:", result.stdout)
         self.assertIn("开心", result.stdout)
         self.assertIn("prompt:", result.stdout)
+
+    def test_validation_error_is_concise_without_traceback(self):
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "skills" / "pet-image-skill" / "scripts" / "pack.py"),
+                "--dry-run",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("error:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":
