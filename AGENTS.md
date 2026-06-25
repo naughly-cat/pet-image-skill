@@ -3,7 +3,7 @@
 Welcome, AI Agent! This file contains specific rules, instructions, and context for AI coding assistants (like Claude, Cursor, ChatGPT, etc.) working on or with this project. Please read this file carefully before performing any code operations or modifications.
 
 ## 🐾 Project Overview
-`pet-image-skill` is a pet-focused prompt library and runbook. It generates breed-accurate, anatomy-safe, and highly structured JSON prompts for pets and animals across 8 current styles.
+`pet-image-skill` is a pet-focused prompt library and runbook. It generates breed-accurate, anatomy-safe, and highly structured JSON prompts for pets and animals across 8 current styles, plus consistent multi-expression emoji packs.
 
 ## ⚠️ Core Operating Rules
 
@@ -23,7 +23,7 @@ Welcome, AI Agent! This file contains specific rules, instructions, and context 
   * `craft.md`: Prompt creation schema and validation criteria.
   * `pet-breeds.md`: Reference list of breed-accurate physical markers.
   * `{cats,dogs,rabbits,birds,exotic}/`: Subdirectories containing individual prompt template files.
-* `skills/pet-image-skill/scripts/`: Tooling scripts (`check-mode.js`, `validate-prompts.js`).
+* `skills/pet-image-skill/scripts/`: Tooling and launchers (`generate.py`, `pack.py`, `check-mode.js`, `validate-prompts.js`).
 
 ## ✏️ Modifying or Adding Prompts
 

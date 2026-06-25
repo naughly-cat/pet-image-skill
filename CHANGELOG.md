@@ -8,7 +8,15 @@ Prompt content additions/changes = MINOR; breaking schema changes = MAJOR.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-06-24
+
 ### Added
+- Added the installable `pet-image-pack` CLI for 1–16 identity-consistent emoji pack / reaction images, per-expression failure isolation, and a PNG contact sheet.
+  新增可安装的 `pet-image-pack` CLI，可基于同一宠物身份生成 1–16 张表情包/反应图，支持单张失败隔离与 PNG 联系表。
+- Added strict pack preflight validation for identity sources, square GPT Image 2 sizes, image signatures, file size, expression count, and output containment.
+  新增严格的表情包预检：身份来源、方形 GPT Image 2 尺寸、图片魔数、文件大小、表情数量及输出目录边界。
+- Added wheel, extracted npm package, Pillow contact-sheet, launcher, and release-metadata CI coverage.
+  新增 wheel、npm 解包、Pillow 联系表、启动器及发布元数据 CI 覆盖。
 - Added `pet-image` Python CLI for local GPT Image 2 generation/editing, including `--dry-run`, reference images (`-i`), masks (`-m`), and pet presets (`avatar`, `sticker`, `wallpaper`, `memorial`, `card`, `social`, `portrait`).
   新增 `pet-image` Python CLI，支持本地 GPT Image 2 生成/编辑、`--dry-run`、参考图（`-i`）、遮罩（`-m`）和宠物预设（头像、贴纸、壁纸、纪念画、贺卡、社交图、肖像）。
 - Added `skills/pet-image-skill/scripts/generate.py` launcher so copied skill folders can still run the shared CLI backend.

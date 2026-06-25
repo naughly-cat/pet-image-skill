@@ -86,3 +86,65 @@ CLI shape:
 ```bash
 pet-image -p "replace the background with a quiet flower garden; keep the pet unchanged" -i pet.png -m mask.png --preset portrait
 ```
+
+## Portrait
+
+Use when the user wants a refined, editorial-style pet portrait (framed art, a premium headshot, or a full-body study) — broader and more composed than a tight avatar.
+
+Prompt additions:
+- Natural anatomy with detailed fur or feather texture and catchlights in the eyes.
+- A considered pose and a clean or softly graded background that flatters the subject.
+- Editorial or fine-art finish; preserve breed markers and pet identity from the reference image when `-i` is used.
+
+CLI shape:
+
+```bash
+pet-image -p "refined editorial portrait on a soft gradient backdrop" -i pet.png --preset portrait --breed "Ragdoll" -f portrait.png
+```
+
+## Greeting card
+
+Use when the user wants a seasonal card, holiday greeting, birthday/celebration image, or a framed gift print.
+
+Prompt additions:
+- A clear focal pet with a warm, seasonal mood and balanced layout.
+- Space for an optional short line of text (only add text when the user asks for it).
+- Season-appropriate palette and props without crowding the subject.
+
+CLI shape:
+
+```bash
+pet-image -p "warm spring holiday card with soft blossoms" -i pet.png --preset card -f card.png
+```
+
+## Social post
+
+Use when the user wants a square social-media image, post, or thumbnail that reads instantly.
+
+Prompt additions:
+- Strong square composition with the subject large and centered.
+- Engaging expression and a clean, punchy color palette.
+- Minimal background clutter so the pet stays readable at small sizes.
+
+CLI shape:
+
+```bash
+pet-image -p "eye-catching square social post, playful expression" -i pet.png --preset social -f social.png
+```
+
+## Multi-reference
+
+Use when the user provides two or more reference pets and wants them together (e.g. "put both my pets in one scene", a duo portrait). This is a known-hard case — image models tend to fuse the two animals, so be deliberate.
+
+Rules:
+- Pass each reference with its own `-i`: `-i pet-a.png -i pet-b.png`.
+- Describe each subject distinctly: name subject A and its markers, then subject B and its markers, and give each a clear position ("the orange tabby on the left", "the corgi on the right").
+- Preserve each pet's identity separately — coat, markings, face shape, eye color — and keep their relative sizes believable.
+- State explicitly that the two animals are distinct individuals and must not be blended.
+- If the first render merges them, refine by separating the subjects more and simplifying the scene.
+
+CLI shape:
+
+```bash
+pet-image -p "two pets side by side in a sunny garden: the orange tabby on the left and the corgi on the right; keep each pet's markings and identity distinct, do not blend them" -i tabby.png -i corgi.png --preset social
+```

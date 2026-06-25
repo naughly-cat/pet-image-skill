@@ -1,7 +1,7 @@
 [project]
 name = "pet-image-cli"
-version = "1.0.0"
-description = "Breed-accurate pet image generation and reference-image editing CLI for pet-image-skill."
+version = "1.1.0"
+description = "Breed-accurate pet image generation, emoji-pack, and reference-editing CLIs for pet-image-skill."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -18,6 +18,8 @@ keywords = [
   "pet-portrait",
   "pet-avatar",
   "pet-sticker",
+  "pet-emoji-pack",
+  "reaction-stickers",
   "agent-skill",
 ]
 classifiers = [
@@ -29,7 +31,8 @@ classifiers = [
   "Topic :: Multimedia :: Graphics",
 ]
 dependencies = [
-  "openai>=1.55",
+  "openai>=2.43,<3",
+  "Pillow>=10",
   "python-dotenv>=1.0",
 ]
 
@@ -40,6 +43,7 @@ Issues = "https://github.com/naughly-cat/pet-image-skill/issues"
 
 [project.scripts]
 pet-image = "pet_image_cli.cli:main"
+pet-image-pack = "pet_image_cli.pack:main"
 
 [build-system]
 requires = ["setuptools>=61"]

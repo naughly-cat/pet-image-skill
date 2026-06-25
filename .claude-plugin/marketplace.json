@@ -5,7 +5,7 @@
     {
       "name": "pet-image-skill",
       "source": "./skills/pet-image-skill",
-      "description": "Pet-vertical GPT Image 2 prompt gallery + runbook."
+      "description": "Pet-vertical GPT Image 2 prompt gallery, emoji-pack workflow, and runnable CLI launchers."
     }
   ]
 }

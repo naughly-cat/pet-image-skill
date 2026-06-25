@@ -2,7 +2,7 @@
 
 # pet-image-skill
 
-**把宠物照片变成精致头像、贴纸、壁纸、纪念画，也能生成品种准确的宠物肖像。**
+**把宠物照片变成精致头像、多表情表情包、贴纸、壁纸、纪念画，也能生成品种准确的宠物肖像。**
 
 *面向 Claude、ChatGPT、Cursor、Codex 和本地 CLI 的可运行 GPT Image 2 宠物图像工作流。*
 
@@ -23,7 +23,7 @@
 
 <img src="docs/assets/gallery-mosaic.jpg" alt="pet-image-skill 30 张宠物示例图拼图" width="100%">
 
-**30 条精选宠物提示词 · 30 张随包示例图 · 本地 GPT Image 2 CLI · 宿主图像工具兜底**
+**30 条精选宠物提示词 · 表情包 CLI · 30 张随包示例图 · 本地 GPT Image 2 渲染 · 宿主图像工具兜底**
 
 </div>
 
@@ -31,12 +31,13 @@
 
 ## 能做什么
 
-通用图像提示词经常把具体宠物变成普通动物。`pet-image-skill` 专门面向真实宠物工作流：头像、贴纸、手机壁纸、社交图、贺卡、纪念肖像。
+通用图像提示词经常把具体宠物变成普通动物。`pet-image-skill` 专门面向真实宠物工作流：头像、多表情表情包、贴纸、手机壁纸、社交图、贺卡、纪念肖像。
 
 | 能力 | 含义 |
 |---|---|
 | 照片转艺术图 | 用 `-i pet.png` 保留宠物身份，同时改变风格、背景、画幅或用途。 |
-| 可直接运行 | 设置 `OPENAI_API_KEY` 后，`pet-image` / `scripts/generate.py` 可直接调用 GPT Image 2。 |
+| 一致性表情包 | 以同一宠物身份锚点生成 1–16 张方形表情，并附 PNG 联系表。 |
+| 可直接运行 | 设置 `OPENAI_API_KEY` 后，`pet-image`、`pet-image-pack` 及 skill 启动器可直接调用 GPT Image 2。 |
 | 品种准确 | 每条模板写明毛色、眼睛、耳型、体态、比例等品种标志。 |
 | 解剖安全 | 提示词包含防畸形约束，减少怪脸、多腿、变形爪和错误结构。 |
 | Agent 兜底 | 没有本地 Key 时，也可作为高质量 prompt skill 交给 ChatGPT、Claude、Cursor、Codex 出图。 |
@@ -88,6 +89,21 @@ python3 skills/pet-image-skill/scripts/generate.py \
   -m background-mask.png \
   --preset portrait \
   -f garden-portrait.png
+```
+
+### 5. 生成身份一致的表情包
+
+```bash
+# 先预览：不调用 API，也不创建输出目录
+pet-image-pack --dry-run \
+  --breed "Shiba Inu" \
+  --expressions "开心,生气,委屈,困,震惊,调皮"
+
+# 基于真实宠物照片生成
+pet-image-pack \
+  -i my-pet.png \
+  --expressions "开心,生气,委屈,困,震惊,调皮" \
+  -o ./my-pet-pack/
 ```
 
 ## 完整图库
@@ -142,12 +158,14 @@ python3 skills/pet-image-skill/scripts/generate.py \
 cd pet-image-skill
 python3 -m pip install -e .
 pet-image --help
+pet-image-pack --help
 ```
 
 仓库发布后也可以：
 
 ```bash
 uvx --from git+https://github.com/naughly-cat/pet-image-skill pet-image -p "a Corgi sticker" --preset sticker
+uvx --from git+https://github.com/naughly-cat/pet-image-skill pet-image-pack --breed "Shiba Inu" --dry-run
 ```
 
 ### 作为 Agent Skill
@@ -166,7 +184,7 @@ node skills/pet-image-skill/scripts/check-mode.js --json
 
 | 模式 | 何时 | 发生什么 |
 |---|---|---|
-| A · 本地渲染 | 有 `OPENAI_API_KEY` 且本地 CLI 可用 | 调用 `pet-image` 或 `scripts/generate.py` 直接生成/编辑图片。 |
+| A · 本地渲染 | 有 `OPENAI_API_KEY` 且本地 CLI 可用 | 调用 `pet-image` / `scripts/generate.py`，表情包使用 `pet-image-pack` / `scripts/pack.py`。 |
 | B · 宿主出图 | 宿主有图像工具，或用户不想使用本地 Key | Skill 写好最终提示词，交给宿主图像工具。 |
 | C · 纯顾问 | 无 Key、无宿主图像工具 | 只输出结构化 JSON + 普通提示词，绝不假装已出图。 |
 
@@ -184,19 +202,32 @@ pet-image -p "cinematic autumn park wallpaper" -i pet.png --preset wallpaper --s
 
 # 纪念画
 pet-image -p "warm peaceful memorial portrait with soft golden light" -i pet.png --preset memorial
+
+# 六张表情包
+pet-image-pack -i pet.png --expressions "开心,生气,委屈,困,震惊,调皮" -o ./pet-pack/
 ```
+
+### 表情包输出限制
+
+`gpt-image-2` 当前不支持 transparent（透明）背景。表情包输出是方形反应图/聊天贴纸画面，并非可直接上传到微信、Telegram、LINE 或 WhatsApp 的透明贴纸文件；联系表始终为 PNG。
 
 ## 内容结构
 
 ```
 pet-image-skill/
 ├── pyproject.toml
-├── src/pet_image_cli/cli.py
-├── tests/test_cli.py
+├── src/pet_image_cli/
+│   ├── cli.py
+│   └── pack.py
+├── tests/
+│   ├── test_cli.py
+│   ├── test_pack.py
+│   └── test_pack_launcher.py
 └── skills/pet-image-skill/
     ├── SKILL.md
     ├── scripts/
     │   ├── generate.py
+    │   ├── pack.py
     │   ├── check-mode.js
     │   └── validate-prompts.js
     └── references/
@@ -204,6 +235,7 @@ pet-image-skill/
         ├── craft.md
         ├── pet-breeds.md
         ├── workflows.md
+        ├── emoji-pack.md
         ├── cats/ dogs/ rabbits/ birds/ exotic/
         └── examples/
 ```
@@ -216,7 +248,9 @@ pet-image-skill/
 npm run validate
 python3 -m unittest discover -s tests -v
 python3 skills/pet-image-skill/scripts/generate.py --help
-npm pack --dry-run
+python3 skills/pet-image-skill/scripts/pack.py --help
+npm run pack:dry-run
+npm run package:dry-run
 ```
 
 公开发布前，验证完整视觉图库：

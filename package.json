@@ -1,14 +1,11 @@
 {
   "name": "pet-image-skill",
-  "version": "1.0.0",
-  "description": "Runnable pet-focused GPT Image 2 skill and CLI for pet avatars, stickers, wallpapers, memorial art, and breed-accurate portraits.",
+  "version": "1.1.0",
+  "description": "Runnable pet-focused GPT Image 2 skill and CLIs for avatars, emoji packs, reaction stickers, wallpapers, memorial art, and breed-accurate portraits.",
   "main": "skills/pet-image-skill/SKILL.md",
   "files": [
     ".claude-plugin/",
     "skills/",
-    "src/",
-    "tests/",
-    "docs/",
     "AGENTS.md",
     "CHANGELOG.md",
     "CODE_OF_CONDUCT.md",
@@ -19,7 +16,6 @@
     "README.zh.md",
     "SECURITY.md",
     "manifest.json",
-    "pyproject.toml",
     "!**/__pycache__/**",
     "!**/*.pyc",
     "!**/*.pyo"
@@ -34,12 +30,13 @@
     "test": "python3 -m unittest discover -s tests -v",
     "cli:dry-run": "python3 skills/pet-image-skill/scripts/generate.py --dry-run -p \"a Shiba Inu avatar\" --preset avatar --breed \"Shiba Inu\"",
     "launcher:help": "python3 skills/pet-image-skill/scripts/generate.py --help",
-    "pack:dry-run": "npm pack --dry-run"
+    "pack:dry-run": "python3 skills/pet-image-skill/scripts/pack.py --dry-run --breed \"Shiba Inu\" --expressions \"开心,生气\"",
+    "package:dry-run": "npm pack --dry-run"
   },
   "keywords": [
     "pet", "animal", "cat", "dog", "rabbit", "bird", "exotic",
     "gpt-image-2", "prompt-gallery", "prompt-library", "agent-skill",
-    "claude-code", "chatgpt", "cursor", "image-generation", "prompt-engineering"
+    "claude-code", "chatgpt", "cursor", "emoji-pack", "reaction-stickers", "image-generation", "prompt-engineering"
   ],
   "author": "naughly-cat",
   "license": "Apache-2.0",

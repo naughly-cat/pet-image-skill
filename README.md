@@ -2,7 +2,7 @@
 
 # pet-image-skill
 
-**Turn pet photos into polished avatars, stickers, wallpapers, memorial art, and breed-accurate portraits.**
+**Turn pet photos into polished avatars, reaction-image emoji packs, stickers, wallpapers, memorial art, and breed-accurate portraits.**
 
 *A runnable GPT Image 2 pet-image workflow for Claude, ChatGPT, Cursor, Codex, and local CLI users.*
 
@@ -23,7 +23,7 @@
 
 <img src="docs/assets/gallery-mosaic.jpg" alt="pet-image-skill gallery mosaic with 30 generated pet examples" width="100%">
 
-**30 curated pet prompts · 30 bundled visual examples · local GPT Image 2 CLI · host-tool fallback**
+**30 curated pet prompts · emoji-pack CLI · 30 bundled examples · local GPT Image 2 rendering · host-tool fallback**
 
 </div>
 
@@ -31,12 +31,13 @@
 
 ## What You Get
 
-Generic image prompts often turn a specific pet into a generic animal. `pet-image-skill` is built for the pet workflows people actually want: profile avatars, stickers, phone wallpapers, social posts, greeting cards, and memorial portraits.
+Generic image prompts often turn a specific pet into a generic animal. `pet-image-skill` is built for the pet workflows people actually want: profile avatars, multi-expression emoji packs, stickers, phone wallpapers, social posts, greeting cards, and memorial portraits.
 
 | Feature | What it means |
 |---|---|
 | Photo-to-art workflows | Use `-i pet.png` to preserve identity while changing style, background, format, or use case. |
-| Ready-to-run CLI | `pet-image` and `skills/pet-image-skill/scripts/generate.py` call GPT Image 2 directly when `OPENAI_API_KEY` is set. |
+| Consistent emoji packs | Generate 1–16 square reactions from one pet identity anchor, plus a PNG contact sheet. |
+| Ready-to-run CLIs | `pet-image`, `pet-image-pack`, and their skill launchers call GPT Image 2 directly when `OPENAI_API_KEY` is set. |
 | Breed-accurate prompts | Each template names exact breed markers such as coat, eyes, ears, body shape, and proportions. |
 | Pet-safe anatomy | Prompt guards reduce warped faces, extra limbs, mutant paws, and broken body structure. |
 | Agent-ready fallback | No local key? Use the same skill as a high-quality prompt writer for ChatGPT, Claude, Cursor, or Codex image tools. |
@@ -88,6 +89,21 @@ python3 skills/pet-image-skill/scripts/generate.py \
   -m background-mask.png \
   --preset portrait \
   -f garden-portrait.png
+```
+
+### 5. Generate a consistent emoji pack
+
+```bash
+# Preview first: no API call and no output directory created
+pet-image-pack --dry-run \
+  --breed "Shiba Inu" \
+  --expressions "开心,生气,委屈,困,震惊,调皮"
+
+# Render from a real pet photo
+pet-image-pack \
+  -i my-pet.png \
+  --expressions "开心,生气,委屈,困,震惊,调皮" \
+  -o ./my-pet-pack/
 ```
 
 ## Full Gallery
@@ -142,12 +158,14 @@ All 30 generated examples are bundled in the repository under `skills/pet-image-
 cd pet-image-skill
 python3 -m pip install -e .
 pet-image --help
+pet-image-pack --help
 ```
 
 Or, after publishing the repo:
 
 ```bash
 uvx --from git+https://github.com/naughly-cat/pet-image-skill pet-image -p "a Corgi sticker" --preset sticker
+uvx --from git+https://github.com/naughly-cat/pet-image-skill pet-image-pack --breed "Shiba Inu" --dry-run
 ```
 
 ### As an Agent Skill
@@ -168,7 +186,7 @@ node skills/pet-image-skill/scripts/check-mode.js --json
 
 | Mode | When | What happens |
 |---|---|---|
-| A · local-render | `OPENAI_API_KEY` is set and local CLI is available | Call `pet-image` or `scripts/generate.py` to generate/edit images directly. |
+| A · local-render | `OPENAI_API_KEY` is set and local CLI is available | Call `pet-image` / `scripts/generate.py`, or `pet-image-pack` / `scripts/pack.py` for emoji packs. |
 | B · host-delegate | Host has an image tool or user avoids local key use | Skill writes the final prompt and hands it to the host image tool. |
 | C · advisor-only | No key and no host image tool | Skill outputs structured JSON + plain prompt. It never pretends an image was generated. |
 
@@ -186,19 +204,32 @@ pet-image -p "cinematic autumn park wallpaper" -i pet.png --preset wallpaper --s
 
 # Memorial portrait
 pet-image -p "warm peaceful memorial portrait with soft golden light" -i pet.png --preset memorial
+
+# Six-expression emoji pack
+pet-image-pack -i pet.png --expressions "开心,生气,委屈,困,震惊,调皮" -o ./pet-pack/
 ```
+
+### Emoji-pack output limitation
+
+`gpt-image-2` currently does not support a transparent background. Emoji-pack outputs are square reaction images/chat-sticker artwork, not transparent ready-to-upload WeChat, Telegram, LINE, or WhatsApp sticker files. The contact sheet is always PNG.
 
 ## What's Inside
 
 ```
 pet-image-skill/
 ├── pyproject.toml
-├── src/pet_image_cli/cli.py
-├── tests/test_cli.py
+├── src/pet_image_cli/
+│   ├── cli.py
+│   └── pack.py
+├── tests/
+│   ├── test_cli.py
+│   ├── test_pack.py
+│   └── test_pack_launcher.py
 └── skills/pet-image-skill/
     ├── SKILL.md
     ├── scripts/
     │   ├── generate.py
+    │   ├── pack.py
     │   ├── check-mode.js
     │   └── validate-prompts.js
     └── references/
@@ -206,6 +237,7 @@ pet-image-skill/
         ├── craft.md
         ├── pet-breeds.md
         ├── workflows.md
+        ├── emoji-pack.md
         ├── cats/ dogs/ rabbits/ birds/ exotic/
         └── examples/
 ```
@@ -218,7 +250,9 @@ The gallery contains 30 structured prompts across 5 species and 8 current styles
 npm run validate
 python3 -m unittest discover -s tests -v
 python3 skills/pet-image-skill/scripts/generate.py --help
-npm pack --dry-run
+python3 skills/pet-image-skill/scripts/pack.py --help
+npm run pack:dry-run
+npm run package:dry-run
 ```
 
 Before a public release, verify the full visual gallery:

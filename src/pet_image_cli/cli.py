@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -18,6 +19,9 @@ from typing import Any
 DEFAULT_MODEL = "gpt-image-2"
 DEFAULT_QUALITY = "high"
 DEFAULT_FORMAT = "png"
+MAX_REFERENCE_IMAGE_BYTES = 50 * 1024 * 1024
+MIN_IMAGE_PIXELS = 655_360
+MAX_IMAGE_PIXELS = 8_294_400
 
 SIZE_SHORTCUTS = {
     "1k": "1024x1024",
@@ -83,6 +87,65 @@ def resolve_size(value: str | None, preset: str | None) -> str:
     return SIZE_SHORTCUTS.get(selected.lower(), selected)
 
 
+def validate_resolved_size(value: str) -> tuple[int, int]:
+    """Validate a concrete GPT Image 2 ``WIDTHxHEIGHT`` size."""
+    size_match = re.fullmatch(r"(\d+)x(\d+)", value)
+    if not size_match:
+        raise ValueError("expected a size shortcut or a WxH literal")
+    width, height = (int(part) for part in size_match.groups())
+    long_edge, short_edge = max(width, height), min(width, height)
+    pixels = width * height
+    if long_edge > 3840:
+        raise ValueError("maximum edge is 3840 pixels")
+    if width % 16 or height % 16:
+        raise ValueError("both edges must be multiples of 16 pixels")
+    if short_edge == 0 or long_edge / short_edge > 3:
+        raise ValueError("long edge to short edge ratio must not exceed 3:1")
+    if not MIN_IMAGE_PIXELS <= pixels <= MAX_IMAGE_PIXELS:
+        raise ValueError(
+            f"total pixels must be between {MIN_IMAGE_PIXELS:,} and "
+            f"{MAX_IMAGE_PIXELS:,}"
+        )
+    return width, height
+
+
+def validate_input_image(
+    path: Path, max_bytes: int = MAX_REFERENCE_IMAGE_BYTES
+) -> str:
+    """Validate a local PNG, JPEG, or WebP before it can be uploaded."""
+    if not path.is_file():
+        raise ValueError(f"not found: {path}")
+    suffix = path.suffix.lower()
+    expected = {
+        ".png": "png",
+        ".jpg": "jpeg",
+        ".jpeg": "jpeg",
+        ".webp": "webp",
+    }.get(suffix)
+    if expected is None:
+        raise ValueError(
+            f"unsupported image format {suffix or '(none)'}: use PNG, JPEG, or WebP"
+        )
+    size = path.stat().st_size
+    if size > max_bytes:
+        raise ValueError(f"image is larger than {max_bytes // (1024 * 1024)} MiB: {path}")
+    with path.open("rb") as handle:
+        header = handle.read(12)
+    if header.startswith(b"\x89PNG\r\n\x1a\n"):
+        detected = "png"
+    elif header.startswith(b"\xff\xd8\xff"):
+        detected = "jpeg"
+    elif len(header) >= 12 and header[:4] == b"RIFF" and header[8:12] == b"WEBP":
+        detected = "webp"
+    else:
+        detected = "unknown"
+    if detected != expected:
+        raise ValueError(
+            f"image content does not match its {suffix} extension: {path}"
+        )
+    return detected
+
+
 def default_output_path(prompt: str, extension: str) -> Path:
     stamp = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
     return Path.cwd() / "pet-image-output" / f"{stamp}-{slugify(prompt)}.{extension}"
@@ -128,8 +191,10 @@ def validate_args(args: argparse.Namespace) -> int:
         print("error: --mask requires at least one --image", file=sys.stderr)
         return 2
     for image_path in args.image:
-        if not image_path.is_file():
-            print(f"error: --image not found: {image_path}", file=sys.stderr)
+        try:
+            validate_input_image(image_path)
+        except ValueError as exc:
+            print(f"error: --image {exc}", file=sys.stderr)
             return 2
     if args.mask and not args.mask.is_file():
         print(f"error: --mask not found: {args.mask}", file=sys.stderr)
@@ -139,6 +204,17 @@ def validate_args(args: argparse.Namespace) -> int:
         return 2
     if args.n < 1:
         print("error: --n must be at least 1", file=sys.stderr)
+        return 2
+    resolved_size = resolve_size(args.size, args.preset)
+    try:
+        validate_resolved_size(resolved_size)
+    except ValueError as exc:
+        print(
+            f"error: invalid --size {args.size!r}: expected a shortcut "
+            "(square/portrait/landscape/tall/wide/1k/2k/4k) or a valid WxH "
+            f"literal like 1024x1024 ({exc})",
+            file=sys.stderr,
+        )
         return 2
     return 0
 
@@ -245,6 +321,54 @@ def call_api(args: argparse.Namespace, request: dict[str, Any]) -> Any:
             mask_handle.close()
 
 
+def unique_path(path: Path) -> Path:
+    """Return ``path`` or ``path-1``/``path-2``/… if it already exists.
+
+    Two rapid re-renders or a batch collision must never silently destroy a
+    previous result, so every write resolves to a non-existing filename.
+    """
+    if not path.exists():
+        return path
+    stem, suffix = path.stem, path.suffix
+    counter = 1
+    while True:
+        candidate = path.with_name(f"{stem}-{counter}{suffix}")
+        if not candidate.exists():
+            return candidate
+        counter += 1
+
+
+MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024
+
+
+def download_image(url: str, max_bytes: int = MAX_DOWNLOAD_BYTES) -> bytes:
+    """Download an API-returned image URL safely.
+
+    The URL originates from the response body, so a malicious or misconfigured
+    OpenAI-compatible endpoint could point at ``file://`` (local file read) or an
+    internal host (SSRF). Require https and stream with a hard byte cap rather
+    than an unbounded in-memory ``read()``.
+    """
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.lower() != "https":
+        raise ValueError(
+            f"refusing non-https image URL scheme {parsed.scheme or '(none)'}: {url}"
+        )
+    chunks: list[bytes] = []
+    total = 0
+    # The URL scheme is restricted to HTTPS above.
+    with urllib.request.urlopen(url, timeout=300) as response:  # nosec B310
+        while True:
+            chunk = response.read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                raise ValueError(f"image URL exceeded {max_bytes} byte cap")
+            chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def write_outputs(data: list[Any], out_path: Path, n: int) -> list[Path]:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -254,13 +378,19 @@ def write_outputs(data: list[Any], out_path: Path, n: int) -> list[Path]:
         if b64:
             raw = base64.b64decode(b64)
         elif url:
-            with urllib.request.urlopen(url, timeout=300) as response:  # nosec B310 - OpenAI response URL
-                raw = response.read()
+            raw = download_image(url)
         else:
             print(f"error: response item {idx} has neither b64_json nor url", file=sys.stderr)
             sys.exit(1)
 
-        target = out_path if n == 1 else out_path.with_name(f"{out_path.stem}_{idx}{out_path.suffix}")
+        if n == 1:
+            target = out_path
+        else:
+            # First image lands at the bare -f path; later images get a suffix.
+            suffix = "" if idx == 0 else f"_{idx}"
+            target = out_path.with_name(f"{out_path.stem}{suffix}{out_path.suffix}")
+        # Never silently clobber a previous render.
+        target = unique_path(target)
         target.write_bytes(raw)
         written.append(target)
     return written
@@ -279,9 +409,19 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         response = call_api(args, request)
-        written = write_outputs(response.data, Path(request["output"]), args.n)
     except Exception as exc:  # API SDK exceptions vary across versions.
         print(f"error: image request failed: {exc}", file=sys.stderr)
+        return 1
+
+    data = getattr(response, "data", None) or []
+    if not data:
+        print("error: API returned no images", file=sys.stderr)
+        return 1
+
+    try:
+        written = write_outputs(data, Path(request["output"]), args.n)
+    except Exception as exc:
+        print(f"error: failed to write output: {exc}", file=sys.stderr)
         return 1
 
     for path in written:
