@@ -3,6 +3,8 @@ import tomllib
 import unittest
 from pathlib import Path
 
+from pet_image_cli import __version__
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,6 +14,7 @@ class ReleaseMetadataTests(unittest.TestCase):
         with (ROOT / "pyproject.toml").open("rb") as handle:
             project = tomllib.load(handle)["project"]
         self.assertEqual(project["version"], "1.1.0")
+        self.assertEqual(__version__, project["version"])
         self.assertIn("openai>=2.43,<3", project["dependencies"])
         self.assertIn("Pillow>=10", project["dependencies"])
         self.assertEqual(project["scripts"]["pet-image"], "pet_image_cli.cli:main")
@@ -24,6 +27,9 @@ class ReleaseMetadataTests(unittest.TestCase):
         package = json.loads(raw)
         self.assertEqual(package["version"], "1.1.0")
         self.assertEqual(raw.count('"pack:dry-run"'), 1)
+        self.assertEqual(raw.count('"sync:data"'), 1)
+        self.assertEqual(raw.count('"sync:data:check"'), 1)
+        self.assertIn("--check", package["scripts"]["sync:data:check"])
         self.assertIn("scripts/pack.py --dry-run", package["scripts"]["pack:dry-run"])
         self.assertEqual(package["scripts"]["package:dry-run"], "npm pack --dry-run")
 
@@ -32,10 +38,13 @@ class ReleaseMetadataTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("python -m pip install -e .", workflow)
+        self.assertIn("npm run sync:data:check", workflow)
         self.assertIn("scripts/pack.py --dry-run", workflow)
         self.assertIn("python -m pip wheel . --no-deps", workflow)
         self.assertIn("python -S", workflow)
         self.assertIn("npm run package:dry-run", workflow)
+        self.assertIn("pet_image_cli/data/emoji-library.json", workflow)
+        self.assertIn("pet_image_cli/data/emoji-templates.json", workflow)
 
     def test_skill_discovery_covers_emoji_pack_requests(self):
         skill = (ROOT / "skills/pet-image-skill/SKILL.md").read_text(

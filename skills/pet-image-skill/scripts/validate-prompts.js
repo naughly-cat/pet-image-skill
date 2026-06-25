@@ -125,6 +125,173 @@ function validate(item, errors) {
   }
 }
 
+// ---------- emoji library / templates 校验 ----------
+const EMOJI_LIBRARY_MD = path.join(REF_DIR, 'emoji-library.md');
+const EMOJI_TEMPLATES_MD = path.join(REF_DIR, 'emoji-templates.md');
+const PACKAGE_DATA_DIR = path.join(SKILL_DIR, '..', '..', 'src', 'pet_image_cli', 'data');
+const ID_SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const EMOTION_SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const MAX_CAPTION_CHARS = 8;
+
+function readJsonBlock(mdPath) {
+  const md = fs.readFileSync(mdPath, 'utf8');
+  const m = md.match(/```json\r?\n([\s\S]*?)\r?\n```/);
+  if (!m) throw new Error(`no \`\`\`json\`\`\` block in ${path.basename(mdPath)}`);
+  return JSON.parse(m[1]);
+}
+
+function readMirrorJson(name, errors) {
+  const p = path.join(PACKAGE_DATA_DIR, `${name}.json`);
+  if (!fs.existsSync(p)) {
+    errors.push(`[${name}] 缺少 packaged mirror: src/pet_image_cli/data/${name}.json（运行 npm run sync:data）`);
+    return null;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (e) {
+    errors.push(`[${name}] packaged mirror JSON 解析失败: ${e.message}`);
+    return null;
+  }
+}
+
+function validateEmojiLibrary(errors) {
+  if (!fs.existsSync(EMOJI_LIBRARY_MD)) return; // optional feature
+  let data;
+  try {
+    data = readJsonBlock(EMOJI_LIBRARY_MD);
+  } catch (e) {
+    errors.push(`[emoji-library.md] ${e.message}`);
+    return;
+  }
+  if (data.version !== 1) {
+    errors.push('[emoji-library.md] version 必须为 1');
+  }
+  const exprs = Array.isArray(data.expressions) ? data.expressions : null;
+  if (!exprs) {
+    errors.push('[emoji-library.md] expressions 必须是数组');
+    return new Set();
+  }
+  if (!exprs.length) {
+    errors.push('[emoji-library.md] expressions 为空');
+  }
+  const seen = new Set();
+  exprs.forEach((ex, i) => {
+    const where = `emoji-library.md#expressions[${i}]`;
+    if (!ex || typeof ex !== 'object' || Array.isArray(ex)) {
+      errors.push(`[${where}] 必须是对象`);
+      return;
+    }
+    for (const k of ['name', 'emotion', 'face']) {
+      if (typeof ex[k] !== 'string' || !ex[k].trim()) {
+        errors.push(`[${where}] ${k} 缺失或为空`);
+      }
+    }
+    if (typeof ex.name === 'string' && ex.name !== ex.name.trim()) {
+      errors.push(`[${where}] name 不得包含首尾空白`);
+    }
+    if (typeof ex.emotion === 'string' && !EMOTION_SLUG_RE.test(ex.emotion)) {
+      errors.push(`[${where}] emotion "${ex.emotion}" 不是合法 ASCII slug`);
+    }
+    if (typeof ex.face === 'string' && ex.face.trim().length < 20) {
+      errors.push(`[${where}] face 太短，需提供可复用的精修表情/肢体描述`);
+    }
+    if (!('text' in ex)) {
+      errors.push(`[${where}] 缺少 text 键（可空但必须存在）`);
+    } else if (typeof ex.text !== 'string') {
+      errors.push(`[${where}] text 必须是字符串`);
+    } else if ([...ex.text].length > MAX_CAPTION_CHARS) {
+      errors.push(`[${where}] text 建议不超过 ${MAX_CAPTION_CHARS} 个字符，实际 ${[...ex.text].length}`);
+    }
+    if (ex.name) {
+      if (seen.has(ex.name)) errors.push(`[${where}] 重复的 name "${ex.name}"`);
+      seen.add(ex.name);
+    }
+  });
+
+  // mirror consistency
+  const mirror = readMirrorJson('emoji-library', errors);
+  if (mirror && JSON.stringify(mirror) !== JSON.stringify(data)) {
+    errors.push('[emoji-library] src/pet_image_cli/data/emoji-library.json 与 references/emoji-library.md 不一致（运行 npm run sync:data）');
+  }
+  return seen;
+}
+
+function validateEmojiTemplates(errors, libraryNames) {
+  if (!fs.existsSync(EMOJI_TEMPLATES_MD)) return; // optional feature
+  let data;
+  try {
+    data = readJsonBlock(EMOJI_TEMPLATES_MD);
+  } catch (e) {
+    errors.push(`[emoji-templates.md] ${e.message}`);
+    return;
+  }
+  if (data.version !== 1) {
+    errors.push('[emoji-templates.md] version 必须为 1');
+  }
+  const templates = Array.isArray(data.templates) ? data.templates : null;
+  if (!templates) {
+    errors.push('[emoji-templates.md] templates 必须是数组');
+    return;
+  }
+  if (!templates.length) {
+    errors.push('[emoji-templates.md] templates 为空');
+  }
+  const seenIds = new Set();
+  const seenNames = new Set();
+  const known = libraryNames || new Set();
+  if (!libraryNames || !known.size) {
+    errors.push('[emoji-templates.md] 存在模板时必须同时提供非空 emoji-library.md');
+  }
+  templates.forEach((t, i) => {
+    const where = `emoji-templates.md#templates[${i}]`;
+    if (!t || typeof t !== 'object' || Array.isArray(t)) {
+      errors.push(`[${where}] 必须是对象`);
+      return;
+    }
+    for (const k of ['id', 'name', 'description']) {
+      if (typeof t[k] !== 'string' || !t[k].trim()) {
+        errors.push(`[${where}] ${k} 缺失或为空`);
+      }
+    }
+    if (t.id && !ID_SLUG_RE.test(t.id)) {
+      errors.push(`[${where}] id "${t.id}" 不是合法 ASCII slug`);
+    }
+    if (t.id) {
+      if (seenIds.has(t.id)) errors.push(`[${where}] 重复的 id "${t.id}"`);
+      seenIds.add(t.id);
+    }
+    if (t.name) {
+      if (seenNames.has(t.name)) errors.push(`[${where}] 重复的 name "${t.name}"`);
+      seenNames.add(t.name);
+    }
+    if (!Array.isArray(t.expressions) || t.expressions.length < 1 || t.expressions.length > 16) {
+      errors.push(`[${where}] expressions 长度应为 1-16`);
+    } else {
+      // 引用完整性：每个表达式名必须在素材库存在
+      const seenRefs = new Set();
+      for (const name of t.expressions) {
+        if (typeof name !== 'string' || !name.trim()) {
+          errors.push(`[${where}] expressions 只能包含非空字符串`);
+          continue;
+        }
+        if (seenRefs.has(name)) {
+          errors.push(`[${where}] 模板 "${t.id || '?'}" 重复引用表情 "${name}"`);
+        }
+        seenRefs.add(name);
+        if (!known.has(name)) {
+          errors.push(`[${where}] 模板 "${t.id || '?'}" 引用了未知表情 "${name}"`);
+        }
+      }
+    }
+  });
+
+  // mirror consistency
+  const mirror = readMirrorJson('emoji-templates', errors);
+  if (mirror && JSON.stringify(mirror) !== JSON.stringify(data)) {
+    errors.push('[emoji-templates] src/pet_image_cli/data/emoji-templates.json 与 references/emoji-templates.md 不一致（运行 npm run sync:data）');
+  }
+}
+
 // ---------- 主流程 ----------
 function main() {
   const args = process.argv.slice(2);
@@ -154,8 +321,12 @@ function main() {
   const errors = [];
   for (const it of items) validate(it, errors);
 
+  // Emoji library / template presets (optional feature, validated when present).
+  const libraryNames = validateEmojiLibrary(errors);
+  validateEmojiTemplates(errors, libraryNames);
+
   if (errors.length) {
-    console.error(`\n✗ 校验失败：${errors.length} 个错误（共 ${items.length} 条 prompt）\n`);
+    console.error(`\n✗ 校验失败：${errors.length} 个错误\n`);
     for (const e of errors) console.error('  ' + e);
     console.error('');
     process.exit(1);

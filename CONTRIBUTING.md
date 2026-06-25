@@ -42,16 +42,22 @@ Every prompt is a **structured JSON object** with these 11 fields (empty values 
 4. **Attach an example image** (optional but encouraged): generate the image with the prompt, save to `references/examples/<species>/no<N>.png` (create the directory if needed), and reference it in the entry.
 5. Run the validator locally:
    ```bash
+   npm run sync:data:check
    npm run validate
    ```
    It must pass with 0 errors.
-6. If you attach or update example images, sync and validate example metadata:
+6. If you edit `references/emoji-library.md` or `references/emoji-templates.md`, refresh and check the packaged data mirror:
+   ```bash
+   npm run sync:data
+   npm run sync:data:check
+   ```
+7. If you attach or update example images, sync and validate example metadata:
    ```bash
    npm run sync:examples
    npm run validate:examples
    ```
    `validate:examples` is strict: every prompt must point to a real bundled image under `references/examples/<species>/noNN.png` and no entry may still say `preview pending`.
-7. Open a PR using the template below.
+8. Open a PR using the template below.
 
 ## Example image guidelines
 
@@ -73,6 +79,7 @@ Example images are what make a pet prompt library trustworthy — they show user
 
 ## Checklist
 - [ ] `npm run validate` passes
+- [ ] `npm run sync:data:check` passes if emoji library/templates changed
 - [ ] `npm run sync:examples` and `npm run validate:examples` pass if example images changed
 - [ ] Entry number and gallery.md count updated
 - [ ] breed markers verified against references/pet-breeds.md or a reliable source

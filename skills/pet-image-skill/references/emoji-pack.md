@@ -22,7 +22,32 @@ Both paths converge on **one anchor image referenced by every expression** — c
 | 5 | 震惊 | shocked | wide round eyes, tiny open mouth, startled freeze | `?!` |
 | 6 | 调皮 | smug | one-eyed wink, playful smirk, cheeky pose | `嘿嘿` |
 
-Customize with `--expressions "开心,摸鱼,震惊"` (unknown names get a generic expression). A pack must contain **1–16** expressions.
+Customize with `--expressions "开心,摸鱼,震惊"` (unknown names get a generic expression). A pack must contain **1–16** expressions. Curated names resolve to polished recipes from the emoji library (`references/emoji-library.md`), so e.g. `摸鱼` now carries a real face/body description and caption.
+
+## Template presets (主题模板)
+
+For one-tap themed packs, use `--template <id-or-name>` instead of listing expressions. Templates are curated combinations of library names defined in `references/emoji-templates.md`.
+
+| id | name | members |
+|---|---|---|
+| `office-worker` | 职场打工人 | 摸鱼、想下班、爆肝、周一综合征、发薪日、被Diss |
+| `greetings` | 社交问候 | 早安、晚安、谢谢、对不起、生日快乐、恭喜 |
+| `basic-emotions` | 情绪大全 | 开心、难过、生气、惊讶、害怕、得意、害羞、思考 |
+| `festival-memes` | 节日热梗 | 新年好、圣诞快乐、awsl、yyds、破防、万圣节 |
+
+```bash
+# list every available preset
+pet-image-pack --list-templates
+
+# generate a themed pack from a photo
+pet-image-pack -i my-pet.png --template office-worker -o ./my-pack/
+
+# or by Chinese display name
+pet-image-pack --breed "Shiba Inu" --template 节日热梗
+```
+
+- `--template` and `--expressions` are mutually exclusive.
+- See the library (`references/emoji-library.md`) for the full set of curated expressions; new ones are welcome via PR. After editing either file, run `npm run sync:data` to refresh the packaged mirror.
 
 ## Chinese text
 GPT Image 2 renders Chinese unreliably. Keep captions **short, large, bold, high-contrast**. If a caption comes out garbled, **re-roll just that one expression** (pack.py isolates failures).

@@ -42,16 +42,22 @@
 4. **附示例图**（可选但鼓励）：用该 prompt 生成图，存到 `references/examples/<species>/no<N>.png`（目录不存在时先创建），并在条目里引用。
 5. 本地跑校验器：
    ```bash
+   npm run sync:data:check
    npm run validate
    ```
    必须 0 错误通过。
-6. 如果你新增或更新示例图，同步并校验示例图元数据：
+6. 如果你修改了 `references/emoji-library.md` 或 `references/emoji-templates.md`，刷新并检查随包数据镜像：
+   ```bash
+   npm run sync:data
+   npm run sync:data:check
+   ```
+7. 如果你新增或更新示例图，同步并校验示例图元数据：
    ```bash
    npm run sync:examples
    npm run validate:examples
    ```
    `validate:examples` 是严格校验：每条 prompt 都必须指向 `references/examples/<species>/noNN.png` 下真实存在的随包图片，且不能再出现 `preview pending`。
-7. 用下方模板提 PR。
+8. 用下方模板提 PR。
 
 ## 示例图规范
 
@@ -73,6 +79,7 @@
 
 ## Checklist
 - [ ] `npm run validate` 通过
+- [ ] 如果改动表情素材库/模板，`npm run sync:data:check` 通过
 - [ ] 如果改动示例图，`npm run sync:examples` 和 `npm run validate:examples` 通过
 - [ ] 条目编号与 gallery.md 计数已更新
 - [ ] 品种 markers 已对照 references/pet-breeds.md 或可靠来源核实

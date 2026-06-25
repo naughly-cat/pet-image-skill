@@ -8,6 +8,12 @@ Prompt content additions/changes = MINOR; breaking schema changes = MAJOR.
 
 ## [Unreleased]
 
+### Added
+- Added emoji pack **template presets** and an **expression library**: `--template <id-or-name>` generates a curated themed pack (职场打工人 / 社交问候 / 情绪大全 / 节日热梗) in one step, and `--list-templates` prints the available presets. Library names now resolve to polished face/body recipes instead of the generic fallback.
+  新增表情包**主题预设**与**表情素材库**：`--template <id或名称>` 一键生成精选主题包（职场打工人 / 社交问候 / 情绪大全 / 节日热梗），`--list-templates` 列出全部预设；素材库中的表情名现可解析为精修的表情描述，不再退化为通用兜底。
+- Added `references/emoji-library.md` and `references/emoji-templates.md` as the editable single source of truth, mirrored into the installed package via `npm run sync:data` and enforced in sync by `npm run validate`.
+  新增 `references/emoji-library.md` 与 `references/emoji-templates.md` 作为可编辑权威源，通过 `npm run sync:data` 同步进安装包，并由 `npm run validate` 强制保持一致。
+
 ## [1.1.0] - 2026-06-24
 
 ### Added

@@ -1,6 +1,6 @@
 ---
 name: pet-image-skill
-description: "Use when a user asks to generate or edit pet and animal images, including pet-photo transformations, breed-accurate portraits, avatars, stickers, wallpaper, memorial art, cards, social posts, inpainting, emoji pack sets, chat stickers, reaction stickers, 表情包, cats, dogs, rabbits, birds, or exotic pets."
+description: "Use when a user asks to generate or edit pet and animal images, including pet-photo transformations, breed-accurate portraits, avatars, stickers, wallpaper, memorial art, cards, social posts, inpainting, emoji pack sets, chat stickers, reaction stickers, 表情包, emoji pack templates, 表情包模板, cats, dogs, rabbits, birds, or exotic pets."
 ---
 
 # pet-image-skill
@@ -21,7 +21,7 @@ Pet-vertical GPT Image 2 prompt gallery + runnable image CLIs. Gallery-first: se
    - Mode C: output the structured JSON and assembled plain prompt; do not pretend an image was generated.
 7. **Report**: output file path(s), mode, key flags, and one concise refinement suggestion if useful.
 
-Fast path: precise request + "generate now" -> quick gallery/craft check -> CLI or host render. For 表情包, use one identity anchor for every expression and render through `pet-image-pack`.
+Fast path: precise request + "generate now" -> quick gallery/craft check -> CLI or host render. For 表情包, use one identity anchor for every expression and render through `pet-image-pack`; prefer `--template <id>` for themed packs (see `references/emoji-pack.md` § Template presets).
 
 ## CLI resolution
 

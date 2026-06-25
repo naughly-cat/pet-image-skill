@@ -36,7 +36,7 @@ Generic image prompts often turn a specific pet into a generic animal. `pet-imag
 | Feature | What it means |
 |---|---|
 | Photo-to-art workflows | Use `-i pet.png` to preserve identity while changing style, background, format, or use case. |
-| Consistent emoji packs | Generate 1–16 square reactions from one pet identity anchor, plus a PNG contact sheet. |
+| Consistent emoji packs | Generate 1–16 square reactions from one pet identity anchor, plus a PNG contact sheet. One-tap themed presets (`--template`) and a curated expression library. |
 | Ready-to-run CLIs | `pet-image`, `pet-image-pack`, and their skill launchers call GPT Image 2 directly when `OPENAI_API_KEY` is set. |
 | Breed-accurate prompts | Each template names exact breed markers such as coat, eyes, ears, body shape, and proportions. |
 | Pet-safe anatomy | Prompt guards reduce warped faces, extra limbs, mutant paws, and broken body structure. |
@@ -104,6 +104,10 @@ pet-image-pack \
   -i my-pet.png \
   --expressions "开心,生气,委屈,困,震惊,调皮" \
   -o ./my-pet-pack/
+
+# Or use a one-tap themed preset
+pet-image-pack --list-templates
+pet-image-pack -i my-pet.png --template office-worker -o ./my-pet-pack/
 ```
 
 ## Full Gallery
@@ -207,6 +211,9 @@ pet-image -p "warm peaceful memorial portrait with soft golden light" -i pet.png
 
 # Six-expression emoji pack
 pet-image-pack -i pet.png --expressions "开心,生气,委屈,困,震惊,调皮" -o ./pet-pack/
+
+# Themed preset (one tap)
+pet-image-pack -i pet.png --template office-worker -o ./pet-pack/
 ```
 
 ### Emoji-pack output limitation
@@ -238,6 +245,8 @@ pet-image-skill/
         ├── pet-breeds.md
         ├── workflows.md
         ├── emoji-pack.md
+        ├── emoji-library.md      # curated expression library (source of truth)
+        ├── emoji-templates.md    # themed pack presets (source of truth)
         ├── cats/ dogs/ rabbits/ birds/ exotic/
         └── examples/
 ```
@@ -247,6 +256,7 @@ The gallery contains 30 structured prompts across 5 species and 8 current styles
 ## Develop & Validate
 
 ```bash
+npm run sync:data:check
 npm run validate
 python3 -m unittest discover -s tests -v
 python3 skills/pet-image-skill/scripts/generate.py --help

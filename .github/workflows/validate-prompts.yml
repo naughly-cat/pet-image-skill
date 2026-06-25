@@ -44,6 +44,7 @@ jobs:
       - name: Validate pet prompts (JSON schema)
         working-directory: ${{ github.workspace }}
         run: |
+          npm run sync:data:check
           node skills/pet-image-skill/scripts/validate-prompts.js --dir
 
       - name: Validate bundled example images
@@ -89,6 +90,8 @@ jobs:
               text = archive.read(entry_points).decode()
               assert "pet-image = pet_image_cli.cli:main" in text
               assert "pet-image-pack = pet_image_cli.pack:main" in text
+              assert "pet_image_cli/data/emoji-library.json" in names
+              assert "pet_image_cli/data/emoji-templates.json" in names
           PY
 
       - name: Smoke test extracted Agent Skill package
