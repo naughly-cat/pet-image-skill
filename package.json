@@ -23,6 +23,8 @@
   "scripts": {
     "validate": "node skills/pet-image-skill/scripts/validate-prompts.js --dir",
     "validate:examples": "node skills/pet-image-skill/scripts/validate-examples.js",
+    "sync:data": "node skills/pet-image-skill/scripts/sync-emoji-data.js",
+    "sync:data:check": "node skills/pet-image-skill/scripts/sync-emoji-data.js --check",
     "sync:examples": "node skills/pet-image-skill/scripts/sync-example-metadata.js",
     "examples:list-missing": "node docs/generate-examples.gemini.js --list-missing",
     "examples:generate-missing": "node docs/generate-examples.gemini.js --missing",

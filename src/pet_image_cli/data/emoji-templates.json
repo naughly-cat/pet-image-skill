@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "office-worker",
+      "name": "职场打工人",
+      "description": "打工人日常六连，适合职场社交场景。",
+      "expressions": [
+        "摸鱼",
+        "想下班",
+        "爆肝",
+        "周一综合征",
+        "发薪日",
+        "被Diss"
+      ]
+    },
+    {
+      "id": "greetings",
+      "name": "社交问候",
+      "description": "日常社交礼仪六连，适合打招呼和感谢。",
+      "expressions": [
+        "早安",
+        "晚安",
+        "谢谢",
+        "对不起",
+        "生日快乐",
+        "恭喜"
+      ]
+    },
+    {
+      "id": "basic-emotions",
+      "name": "情绪大全",
+      "description": "八种基础情绪，颗粒度比默认六连更细。",
+      "expressions": [
+        "开心",
+        "难过",
+        "生气",
+        "惊讶",
+        "害怕",
+        "得意",
+        "害羞",
+        "思考"
+      ]
+    },
+    {
+      "id": "festival-memes",
+      "name": "节日热梗",
+      "description": "节日与网络热梗六连，适合娱乐传播。",
+      "expressions": [
+        "新年好",
+        "圣诞快乐",
+        "awsl",
+        "yyds",
+        "破防",
+        "万圣节"
+      ]
+    }
+  ]
+}

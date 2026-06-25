@@ -36,7 +36,7 @@
 | 能力 | 含义 |
 |---|---|
 | 照片转艺术图 | 用 `-i pet.png` 保留宠物身份，同时改变风格、背景、画幅或用途。 |
-| 一致性表情包 | 以同一宠物身份锚点生成 1–16 张方形表情，并附 PNG 联系表。 |
+| 一致性表情包 | 以同一宠物身份锚点生成 1–16 张方形表情，并附 PNG 联系表。支持一键主题预设（`--template`）与精选表情素材库。 |
 | 可直接运行 | 设置 `OPENAI_API_KEY` 后，`pet-image`、`pet-image-pack` 及 skill 启动器可直接调用 GPT Image 2。 |
 | 品种准确 | 每条模板写明毛色、眼睛、耳型、体态、比例等品种标志。 |
 | 解剖安全 | 提示词包含防畸形约束，减少怪脸、多腿、变形爪和错误结构。 |
@@ -104,6 +104,10 @@ pet-image-pack \
   -i my-pet.png \
   --expressions "开心,生气,委屈,困,震惊,调皮" \
   -o ./my-pet-pack/
+
+# 或用一键主题预设
+pet-image-pack --list-templates
+pet-image-pack -i my-pet.png --template office-worker -o ./my-pet-pack/
 ```
 
 ## 完整图库
@@ -205,6 +209,9 @@ pet-image -p "warm peaceful memorial portrait with soft golden light" -i pet.png
 
 # 六张表情包
 pet-image-pack -i pet.png --expressions "开心,生气,委屈,困,震惊,调皮" -o ./pet-pack/
+
+# 主题预设（一键）
+pet-image-pack -i pet.png --template office-worker -o ./pet-pack/
 ```
 
 ### 表情包输出限制
@@ -236,6 +243,8 @@ pet-image-skill/
         ├── pet-breeds.md
         ├── workflows.md
         ├── emoji-pack.md
+        ├── emoji-library.md      # 精选表情素材库（权威源）
+        ├── emoji-templates.md    # 主题预设包（权威源）
         ├── cats/ dogs/ rabbits/ birds/ exotic/
         └── examples/
 ```
@@ -245,6 +254,7 @@ pet-image-skill/
 ## 开发与校验
 
 ```bash
+npm run sync:data:check
 npm run validate
 python3 -m unittest discover -s tests -v
 python3 skills/pet-image-skill/scripts/generate.py --help

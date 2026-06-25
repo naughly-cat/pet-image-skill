@@ -9,11 +9,13 @@ pet_image_cli.cli for the actual API/IO; this module only orchestrates.
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import re
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime
+from importlib import resources as importlib_resources
 from pathlib import Path
 from typing import Any
 from pet_image_cli import cli as pet_cli  # noqa: E402
@@ -43,19 +45,247 @@ DEFAULT_EXPRESSIONS: list[Expression] = [
 _BY_NAME = {e.name: e for e in DEFAULT_EXPRESSIONS}
 
 
+# ---------------------------------------------------------------------------
+# Emoji library + template data loading
+#
+# The authoritative source lives in skills/pet-image-skill/references/
+# (emoji-library.md, emoji-templates.md). A mirror ships inside the installed
+# package at pet_image_cli/data/*.json (kept in sync by sync-emoji-data.js) so
+# pack.py works regardless of the working directory. Resolution order:
+#   1. --data-dir / --data-file override (debugging / private templates)
+#   2. references/*.md walked up from cwd (source checkouts / skill folders)
+#   3. packaged JSON mirror (pip/uvx installs)
+#   4. nothing found -> graceful degradation (only the bundled defaults work)
+# ---------------------------------------------------------------------------
+
+_LIBRARY_FILE = "emoji-library"
+_TEMPLATES_FILE = "emoji-templates"
+
+_JSON_BLOCK_RE = re.compile(r"```json\r?\n([\s\S]*?)\r?\n```")
+
+
+def _normalize_data_dir(data_dir: Path | str | None) -> Path | None:
+    if data_dir is None:
+        return None
+    resolved = Path(data_dir).expanduser().resolve()
+    if not resolved.is_dir():
+        raise ValueError(f"emoji data directory not found: {resolved}")
+    return resolved
+
+
+def _iter_data_candidates(stem: str, data_dir: Path | str | None = None) -> list[Any]:
+    """Yield candidate data paths for ``stem`` in resolution order."""
+    override = _normalize_data_dir(data_dir)
+    if override is not None:
+        candidates = [
+            candidate
+            for candidate in (override / f"{stem}.json", override / f"{stem}.md")
+            if candidate.is_file()
+        ]
+        if not candidates:
+            raise ValueError(
+                f"emoji data directory {override} must contain {stem}.json or {stem}.md"
+            )
+        return candidates
+
+    candidates: list[Any] = []
+    # walk up from cwd looking for the references/*.md source of truth
+    here = Path.cwd()
+    seen_paths: set[Path] = set()
+    for ancestor in [here, *here.parents]:
+        for candidate in (
+            ancestor / "skills" / "pet-image-skill" / "references" / f"{stem}.md",
+            ancestor / "references" / f"{stem}.md",
+        ):
+            if candidate.is_file():
+                resolved = candidate.resolve()
+                if resolved not in seen_paths:
+                    candidates.append(candidate)
+                    seen_paths.add(resolved)
+
+    # packaged mirror (works from any cwd once installed)
+    try:
+        ref = importlib_resources.files("pet_image_cli").joinpath("data", f"{stem}.json")
+        if ref.is_file():
+            candidates.append(ref)
+    except (ModuleNotFoundError, FileNotFoundError, AttributeError):
+        pass
+    return candidates
+
+
+def _candidate_suffix(candidate: Any) -> str:
+    return Path(getattr(candidate, "name", str(candidate))).suffix
+
+
+def _extract_json_block(markdown: str, label: str) -> str:
+    match = _JSON_BLOCK_RE.search(markdown)
+    if not match:
+        raise ValueError(f"{label}: no ```json``` block found")
+    return match.group(1)
+
+
+def _load_data_file(stem: str, data_dir: Path | str | None = None) -> Any | None:
+    """Return parsed JSON for ``stem`` (library/templates), or None if unavailable."""
+    for candidate in _iter_data_candidates(stem, data_dir=data_dir):
+        label = str(candidate)
+        try:
+            raw = candidate.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise ValueError(f"{label}: could not read emoji data: {exc}") from exc
+        if _candidate_suffix(candidate) == ".md":
+            raw = _extract_json_block(raw, label)
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{label}: invalid JSON: {exc}") from exc
+    return None
+
+
+@dataclass(frozen=True)
+class Template:
+    id: str
+    name: str
+    description: str
+    expressions: list[str]
+
+
+def load_emoji_library(data_dir: Path | str | None = None) -> list[Expression]:
+    """Load curated expressions from the emoji library data file (may be empty)."""
+    data = _load_data_file(_LIBRARY_FILE, data_dir=data_dir) or {}
+    expressions = data.get("expressions", [])
+    if not isinstance(expressions, list):
+        raise ValueError("emoji-library expressions must be a list")
+    out: list[Expression] = []
+    for idx, item in enumerate(expressions):
+        if not isinstance(item, dict):
+            raise ValueError(f"emoji-library expressions[{idx}] must be an object")
+        missing = [key for key in ("name", "emotion", "face") if key not in item]
+        if missing:
+            raise ValueError(
+                f"emoji-library expressions[{idx}] missing {', '.join(missing)}"
+            )
+        text = item.get("text", "")
+        if text is None:
+            text = ""
+        values = (item["name"], item["emotion"], item["face"], text)
+        if not all(isinstance(value, str) for value in values):
+            raise ValueError(
+                f"emoji-library expressions[{idx}] fields must be strings"
+            )
+        if (
+            not item["name"].strip()
+            or not item["emotion"].strip()
+            or not item["face"].strip()
+        ):
+            raise ValueError(
+                f"emoji-library expressions[{idx}] name/emotion/face must be non-empty"
+            )
+        out.append(Expression(
+            name=item["name"],
+            emotion=item["emotion"],
+            face=item["face"],
+            text=text,
+        ))
+    return out
+
+
+def load_templates(data_dir: Path | str | None = None) -> list[Template]:
+    """Load themed template presets from the templates data file (may be empty)."""
+    data = _load_data_file(_TEMPLATES_FILE, data_dir=data_dir) or {}
+    templates = data.get("templates", [])
+    if not isinstance(templates, list):
+        raise ValueError("emoji-templates templates must be a list")
+    out: list[Template] = []
+    for idx, item in enumerate(templates):
+        if not isinstance(item, dict):
+            raise ValueError(f"emoji-templates templates[{idx}] must be an object")
+        missing = [
+            key for key in ("id", "name", "description", "expressions")
+            if key not in item
+        ]
+        if missing:
+            raise ValueError(
+                f"emoji-templates templates[{idx}] missing {', '.join(missing)}"
+            )
+        if not all(
+            isinstance(item[key], str)
+            for key in ("id", "name", "description")
+        ):
+            raise ValueError(
+                f"emoji-templates templates[{idx}] id/name/description must be strings"
+            )
+        if not isinstance(item["expressions"], list):
+            raise ValueError(
+                f"emoji-templates templates[{idx}] expressions must be a list"
+            )
+        expressions = item["expressions"]
+        if not all(isinstance(name, str) for name in expressions):
+            raise ValueError(
+                f"emoji-templates templates[{idx}] expressions must contain strings"
+            )
+        out.append(Template(
+            id=item["id"],
+            name=item["name"],
+            description=item["description"],
+            expressions=expressions,
+        ))
+    return out
+
+
+def _library_by_name(data_dir: Path | str | None = None) -> dict[str, Expression]:
+    library: dict[str, Expression] = {}
+    for expression in load_emoji_library(data_dir=data_dir):
+        if expression.name in library:
+            raise ValueError(f"duplicate emoji expression name: {expression.name}")
+        library[expression.name] = expression
+    return library
+
+
+def resolve_template(
+    template_id_or_name: str,
+    data_dir: Path | str | None = None,
+) -> list[Expression]:
+    """Resolve a template id/name to its full Expression list, joined via the library."""
+    templates = load_templates(data_dir=data_dir)
+    key = template_id_or_name.strip()
+    folded = key.casefold()
+    match = None
+    for t in templates:
+        if (
+            t.id == key
+            or t.name == key
+            or t.id.casefold() == folded
+            or t.name.casefold() == folded
+        ):
+            match = t
+            break
+    if match is None:
+        available = ", ".join(f"{t.id} ({t.name})" for t in templates) or "(none)"
+        raise ValueError(
+            f"unknown template {template_id_or_name!r}; available: {available}"
+        )
+    return resolve_expressions(match.expressions, data_dir=data_dir)
+
+
 def parse_expression_names(text: str | None) -> list[str]:
     if not text:
         return [e.name for e in DEFAULT_EXPRESSIONS]
     return [n.strip() for n in text.split(",") if n.strip()]
 
 
-def resolve_expressions(names: list[str]) -> list[Expression]:
+def resolve_expressions(
+    names: list[str],
+    data_dir: Path | str | None = None,
+) -> list[Expression]:
     out: list[Expression] = []
+    library = _library_by_name(data_dir=data_dir)
     for n in names:
-        if n in _BY_NAME:
-            out.append(_BY_NAME[n])
+        if n in library:
+            out.append(library[n])                       # 1. curated library recipe
+        elif n in _BY_NAME:
+            out.append(_BY_NAME[n])                       # 2. bundled code defaults
         else:
-            out.append(Expression(n, n, f"a clear {n} expression, expressive face and body language"))
+            out.append(Expression(n, n, f"a clear {n} expression, expressive face and body language"))  # 3. generic
     return out
 
 
@@ -68,6 +298,23 @@ def parse_pack_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--breed", help="Breed/species marker (used when generating a character sheet, or to reinforce identity).")
     parser.add_argument("--markers", help="Comma-separated signature features (used when generating a character sheet).")
     parser.add_argument("--expressions", help="Comma-separated expression names (default: 开心,生气,委屈,困,震惊,调皮).")
+    parser.add_argument(
+        "--template",
+        help="A themed preset id or name (e.g. office-worker / 职场打工人). "
+             "Mutually exclusive with --expressions.",
+    )
+    parser.add_argument(
+        "--list-templates",
+        action="store_true",
+        help="List the available themed presets and exit (no API call).",
+    )
+    parser.add_argument(
+        "--data-dir", "--data-file",
+        dest="data_file",
+        metavar="DATA_DIR",
+        type=Path,
+        help="Directory containing emoji-library.json / emoji-templates.json to override the bundled data.",
+    )
     parser.add_argument("-o", "--out-dir", type=Path, help="Output directory (default: ./pet-image-output/emoji-pack-<ts>/).")
     parser.add_argument("--size", default="square", help="Size shortcut or WxH literal (default: square).")
     parser.add_argument("--quality", default="high", choices=["auto", "low", "medium", "high"])
@@ -81,7 +328,29 @@ def parse_pack_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--dry-run", action="store_true", help="Print the plan without calling the API.")
     args = parser.parse_args(argv)
-    args.expressions = resolve_expressions(parse_expression_names(args.expressions))
+
+    if args.list_templates:
+        args.expressions = []
+        return args
+
+    if args.template and args.expressions:
+        parser.error("--template and --expressions are mutually exclusive")
+
+    if args.template:
+        # Resolve immediately when the template is known so callers can read
+        # args.expressions right after parsing; unknown templates are deferred
+        # to validate_pack_args so the error is a clean ValueError (exit 2).
+        try:
+            args.expressions = resolve_template(args.template, data_dir=args.data_file)
+        except ValueError as exc:
+            if not str(exc).startswith("unknown template "):
+                raise
+            args.expressions = []
+    else:
+        args.expressions = resolve_expressions(
+            parse_expression_names(args.expressions),
+            data_dir=args.data_file,
+        )
     return args
 
 
@@ -106,11 +375,18 @@ def ensure_within_directory(path: Path, directory: Path) -> Path:
 
 def validate_pack_args(args: argparse.Namespace) -> str:
     """Validate a pack request and return its concrete square size."""
+    if getattr(args, "list_templates", False):
+        raise ValueError("--list-templates prints and exits; nothing to validate")
     breed = (args.breed or "").strip()
     if args.image is None and not breed:
         raise ValueError("provide --image or --breed as the pet identity source")
     if args.image is not None:
         pet_cli.validate_input_image(args.image, MAX_REFERENCE_IMAGE_BYTES)
+    # An unknown template leaves args.expressions empty; surface the available list.
+    template = getattr(args, "template", None)
+    if template and not args.expressions:
+        # Re-resolve to raise the informative "available: ..." error.
+        resolve_template(template, data_dir=getattr(args, "data_file", None))
     count = len(args.expressions)
     if count < 1:
         raise ValueError("provide at least one expression")
@@ -326,8 +602,15 @@ def _dry_run_plan(args: argparse.Namespace, out_dir: Path, size: str) -> PackRes
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = parse_pack_args(argv)
     try:
+        args = parse_pack_args(argv)
+        if args.list_templates:
+            templates = load_templates(data_dir=args.data_file)
+            if not templates:
+                print("(no themed presets available; emoji data not found)", file=sys.stderr)
+            for t in templates:
+                print(f"{t.id}\t{t.name}\t{len(t.expressions)} expressions\t{t.description}")
+            return 0
         result = generate_pack(args)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
