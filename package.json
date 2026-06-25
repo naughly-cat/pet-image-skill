@@ -16,6 +16,7 @@
     "README.zh.md",
     "SECURITY.md",
     "manifest.json",
+    ".npmignore",
     "!**/__pycache__/**",
     "!**/*.pyc",
     "!**/*.pyo"

@@ -1,6 +1,9 @@
 __pycache__/
 *.py[cod]
 pet-image-output/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
 .env
 .env.local
 .gateway.env
