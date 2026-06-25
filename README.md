@@ -12,18 +12,21 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square)](pyproject.toml)
 [![Prompts](https://img.shields.io/badge/Prompts-30-ff6b6b?style=flat-square)](#whats-inside)
 [![Examples](https://img.shields.io/badge/Examples-30-6bcb77?style=flat-square)](#full-gallery)
+[![Expressions](https://img.shields.io/badge/Emoji_Expressions-35-f59e0b?style=flat-square)](#emoji-pack-details)
+[![Templates](https://img.shields.io/badge/Pack_Templates-4-10b981?style=flat-square)](#emoji-pack-details)
 [![CI](https://github.com/naughly-cat/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/naughly-cat/pet-image-skill/actions)
 
 <p>
   <a href="#quick-start"><strong>Quick Start</strong></a> ·
   <a href="#full-gallery"><strong>Full Gallery</strong></a> ·
+  <a href="#emoji-pack-details"><strong>Emoji Packs</strong></a> ·
   <a href="#install"><strong>Install</strong></a> ·
   <a href="#contributing"><strong>Contribute</strong></a>
 </p>
 
 <img src="docs/assets/gallery-mosaic.jpg" alt="pet-image-skill gallery mosaic with 30 generated pet examples" width="100%">
 
-**30 curated pet prompts · emoji-pack CLI · 30 bundled examples · local GPT Image 2 rendering · host-tool fallback**
+**30 curated pet prompts · 35 emoji expressions · 4 pack templates · 30 bundled examples · local GPT Image 2 rendering · host-tool fallback**
 
 </div>
 
@@ -42,6 +45,15 @@ Generic image prompts often turn a specific pet into a generic animal. `pet-imag
 | Pet-safe anatomy | Prompt guards reduce warped faces, extra limbs, mutant paws, and broken body structure. |
 | Agent-ready fallback | No local key? Use the same skill as a high-quality prompt writer for ChatGPT, Claude, Cursor, or Codex image tools. |
 | Visual proof | All 30 prompt templates include bundled example images so users can judge the style before running anything. |
+
+## v1.1 Highlights
+
+- New `pet-image-pack` console command and `skills/pet-image-skill/scripts/pack.py` launcher.
+- 35 curated Chinese reaction expressions, including basic emotions, workplace memes, greetings, festivals, and internet slang.
+- 4 one-tap themed templates: `office-worker`, `greetings`, `basic-emotions`, and `festival-memes`.
+- Pack generation uses one identity anchor for every expression. If no photo is supplied, the CLI generates a neutral character sheet from `--breed` first.
+- Expression failures are isolated; one bad API result does not discard the whole pack.
+- `npm run sync:data:check`, `npm run validate`, and `npm run package:dry-run` keep the public skill, packaged JSON mirrors, and npm tarball in sync.
 
 ## Quick Start
 
@@ -216,6 +228,44 @@ pet-image-pack -i pet.png --expressions "开心,生气,委屈,困,震惊,调皮"
 pet-image-pack -i pet.png --template office-worker -o ./pet-pack/
 ```
 
+## Emoji Pack Details
+
+Emoji packs are different from the single-image `--preset sticker` flow. They create a set of square reaction images for the same pet identity, optionally with a PNG contact sheet.
+
+| Topic | Current behavior |
+|---|---|
+| Identity source | Use `-i pet.png` for a real pet, or `--breed` to generate a reusable character sheet first. |
+| Expression count | 1–16 expressions per pack. The default six are `开心,生气,委屈,困,震惊,调皮`. |
+| Curated library | 35 expressions in `references/emoji-library.md`, mirrored into `src/pet_image_cli/data/emoji-library.json`. |
+| Templates | 4 themed presets in `references/emoji-templates.md`, mirrored into `src/pet_image_cli/data/emoji-templates.json`. |
+| Contact sheet | Enabled by default; pass `--no-sheet` to skip it. |
+| Safe output | Output paths are contained under the chosen pack directory and existing files are not overwritten. |
+
+Template presets:
+
+| id | Chinese name | count | use case |
+|---|---|---:|---|
+| `office-worker` | 职场打工人 | 6 | Workplace chat and social replies. |
+| `greetings` | 社交问候 | 6 | Daily greetings, thanks, apologies, birthdays, congratulations. |
+| `basic-emotions` | 情绪大全 | 8 | Broader basic emotion coverage than the default six. |
+| `festival-memes` | 节日热梗 | 6 | Holiday greetings and Chinese internet memes. |
+
+Useful commands:
+
+```bash
+pet-image-pack --list-templates
+pet-image-pack --dry-run --breed "Shiba Inu" --template office-worker
+pet-image-pack -i pet.png --template greetings -o ./pet-greetings/
+pet-image-pack -i pet.png --expressions "开心,摸鱼,发薪日,破防" -o ./custom-pack/
+```
+
+When editing the expression library or template presets, edit the Markdown source files first and then refresh the packaged mirrors:
+
+```bash
+npm run sync:data
+npm run sync:data:check
+```
+
 ### Emoji-pack output limitation
 
 `gpt-image-2` currently does not support a transparent background. Emoji-pack outputs are square reaction images/chat-sticker artwork, not transparent ready-to-upload WeChat, Telegram, LINE, or WhatsApp sticker files. The contact sheet is always PNG.
@@ -227,7 +277,10 @@ pet-image-skill/
 ├── pyproject.toml
 ├── src/pet_image_cli/
 │   ├── cli.py
-│   └── pack.py
+│   ├── pack.py
+│   └── data/
+│       ├── emoji-library.json
+│       └── emoji-templates.json
 ├── tests/
 │   ├── test_cli.py
 │   ├── test_pack.py
@@ -279,6 +332,7 @@ npm run examples:list-missing
 Contributions are welcome, especially:
 
 - new breed-accurate prompt templates
+- new emoji expressions and themed pack templates
 - generated example images
 - reference-photo editing workflows
 - CLI improvements and smoke tests

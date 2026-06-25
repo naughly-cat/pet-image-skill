@@ -12,18 +12,21 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square)](pyproject.toml)
 [![提示词](https://img.shields.io/badge/提示词-30-ff6b6b?style=flat-square)](#内容结构)
 [![示例图](https://img.shields.io/badge/示例图-30-6bcb77?style=flat-square)](#完整图库)
+[![表情](https://img.shields.io/badge/表情-35-f59e0b?style=flat-square)](#表情包功能细节)
+[![模板](https://img.shields.io/badge/表情包模板-4-10b981?style=flat-square)](#表情包功能细节)
 [![CI](https://github.com/naughly-cat/pet-image-skill/actions/workflows/validate-prompts.yml/badge.svg)](https://github.com/naughly-cat/pet-image-skill/actions)
 
 <p>
   <a href="#快速上手"><strong>快速上手</strong></a> ·
   <a href="#完整图库"><strong>完整图库</strong></a> ·
+  <a href="#表情包功能细节"><strong>表情包</strong></a> ·
   <a href="#安装"><strong>安装</strong></a> ·
   <a href="#参与贡献"><strong>参与贡献</strong></a>
 </p>
 
 <img src="docs/assets/gallery-mosaic.jpg" alt="pet-image-skill 30 张宠物示例图拼图" width="100%">
 
-**30 条精选宠物提示词 · 表情包 CLI · 30 张随包示例图 · 本地 GPT Image 2 渲染 · 宿主图像工具兜底**
+**30 条精选宠物提示词 · 35 个表情 · 4 个表情包模板 · 30 张随包示例图 · 本地 GPT Image 2 渲染 · 宿主图像工具兜底**
 
 </div>
 
@@ -42,6 +45,15 @@
 | 解剖安全 | 提示词包含防畸形约束，减少怪脸、多腿、变形爪和错误结构。 |
 | Agent 兜底 | 没有本地 Key 时，也可作为高质量 prompt skill 交给 ChatGPT、Claude、Cursor、Codex 出图。 |
 | 视觉可信 | 30 条模板都带真实示例图，用户能先看效果再决定是否使用。 |
+
+## v1.1 新增能力
+
+- 新增 `pet-image-pack` 命令行入口，以及 `skills/pet-image-skill/scripts/pack.py` skill 启动器。
+- 新增 35 个精选中文表情，覆盖基础情绪、职场梗、问候、节日和网络热梗。
+- 新增 4 个一键主题模板：`office-worker`、`greetings`、`basic-emotions`、`festival-memes`。
+- 表情包生成会让所有表情复用同一个身份锚点；没有照片时，会先根据 `--breed` 生成一张中性定妆照。
+- 单个表情失败不会丢掉整套表情包，结果摘要会列出成功和失败项。
+- `npm run sync:data:check`、`npm run validate`、`npm run package:dry-run` 用于保证公开 skill、打包 JSON 镜像和 npm tarball 一致。
 
 ## 快速上手
 
@@ -214,6 +226,44 @@ pet-image-pack -i pet.png --expressions "开心,生气,委屈,困,震惊,调皮"
 pet-image-pack -i pet.png --template office-worker -o ./pet-pack/
 ```
 
+## 表情包功能细节
+
+表情包不同于单张 `--preset sticker` 贴纸流程。它会为同一只宠物生成一组方形反应图，并可附带 PNG 联系表。
+
+| 主题 | 当前行为 |
+|---|---|
+| 身份来源 | 用 `-i pet.png` 绑定真实宠物；没有照片时用 `--breed` 先生成可复用的定妆照。 |
+| 表情数量 | 每套 1–16 个表情。默认六连为 `开心,生气,委屈,困,震惊,调皮`。 |
+| 精选表情库 | 35 个表情定义在 `references/emoji-library.md`，并同步到 `src/pet_image_cli/data/emoji-library.json`。 |
+| 主题模板 | 4 个主题预设定义在 `references/emoji-templates.md`，并同步到 `src/pet_image_cli/data/emoji-templates.json`。 |
+| 联系表 | 默认生成；使用 `--no-sheet` 可关闭。 |
+| 输出安全 | 输出路径限制在指定目录内，不覆盖已有文件。 |
+
+主题模板：
+
+| id | 中文名 | 数量 | 用途 |
+|---|---|---:|---|
+| `office-worker` | 职场打工人 | 6 | 职场聊天和日常回复。 |
+| `greetings` | 社交问候 | 6 | 早晚安、感谢、道歉、生日和恭喜。 |
+| `basic-emotions` | 情绪大全 | 8 | 比默认六连更完整的基础情绪。 |
+| `festival-memes` | 节日热梗 | 6 | 节日祝福和中文网络热梗。 |
+
+常用命令：
+
+```bash
+pet-image-pack --list-templates
+pet-image-pack --dry-run --breed "Shiba Inu" --template office-worker
+pet-image-pack -i pet.png --template greetings -o ./pet-greetings/
+pet-image-pack -i pet.png --expressions "开心,摸鱼,发薪日,破防" -o ./custom-pack/
+```
+
+维护表情库或主题模板时，先编辑 Markdown 源文件，再刷新随包 JSON 镜像：
+
+```bash
+npm run sync:data
+npm run sync:data:check
+```
+
 ### 表情包输出限制
 
 `gpt-image-2` 当前不支持 transparent（透明）背景。表情包输出是方形反应图/聊天贴纸画面，并非可直接上传到微信、Telegram、LINE 或 WhatsApp 的透明贴纸文件；联系表始终为 PNG。
@@ -225,7 +275,10 @@ pet-image-skill/
 ├── pyproject.toml
 ├── src/pet_image_cli/
 │   ├── cli.py
-│   └── pack.py
+│   ├── pack.py
+│   └── data/
+│       ├── emoji-library.json
+│       └── emoji-templates.json
 ├── tests/
 │   ├── test_cli.py
 │   ├── test_pack.py
@@ -277,6 +330,7 @@ npm run examples:list-missing
 欢迎贡献：
 
 - 新的品种准确提示词模板
+- 新的表情项和主题表情包模板
 - 已生成的示例图
 - 宠物参考图编辑工作流
 - CLI 改进和 smoke test
